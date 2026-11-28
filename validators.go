@@ -567,20 +567,12 @@ func (v *Validation) isImageMimeTypes(mime string, exts ...string) (ok bool) {
 		return
 	}
 
-	var fileExt string
 	for ext, imgMime := range imageMimeTypes {
-		if imgMime == mime {
-			fileExt = ext
-			ok = true
-			break
+		if imgMime == mime && (len(exts) == 0 || Enum(ext, exts)) {
+			return true
 		}
 	}
-
-	// don't limit mime type
-	if len(exts) == 0 {
-		return ok // only check is an image
-	}
-	return Enum(fileExt, exts)
+	return false
 }
 
 // InMimeTypes check field is uploaded file and mimetype is in the mimeTypes. validator: inMimeTypes
