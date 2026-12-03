@@ -237,14 +237,14 @@ func IsIPv4(s string) bool {
 		return false
 	}
 
-	ip := net.ParseIP(s)
-	return ip != nil && ip.To4() != nil
+	// an IPv4-mapped IPv6 address like "::ffff:1.2.3.4" also has a 4-byte form,
+	// so tell the families apart by the text instead of ip.To4()
+	return net.ParseIP(s) != nil && !strings.Contains(s, ":")
 }
 
 // IsIPv6 is the validation function for validating if the field's value is a valid v6 IP address.
 func IsIPv6(s string) bool {
-	ip := net.ParseIP(s)
-	return ip != nil && ip.To4() == nil
+	return net.ParseIP(s) != nil && strings.Contains(s, ":")
 }
 
 // IsMAC is the validation function for validating if the field's value is a valid MAC address.
@@ -261,8 +261,8 @@ func IsCIDRv4(s string) bool {
 	if s == "" {
 		return false
 	}
-	ip, _, err := net.ParseCIDR(s)
-	return err == nil && ip.To4() != nil
+	_, _, err := net.ParseCIDR(s)
+	return err == nil && !strings.Contains(s, ":")
 }
 
 // IsCIDRv6 is the validation function for validating if the field's value is a valid v6 CIDR address.
@@ -271,8 +271,8 @@ func IsCIDRv6(s string) bool {
 		return false
 	}
 
-	ip, _, err := net.ParseCIDR(s)
-	return err == nil && ip.To4() == nil
+	_, _, err := net.ParseCIDR(s)
+	return err == nil && strings.Contains(s, ":")
 }
 
 // IsCIDR is the validation function for validating if the field's value is a valid v4 or v6 CIDR address.
