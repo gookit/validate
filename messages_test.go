@@ -257,3 +257,46 @@ func TestAllocsTranslator(t *testing.T) {
 	tr.AddMessage("required", "{field} custom required")
 	assert.Equal(t, "name custom required", tr.Message("required", "name"))
 }
+
+func TestFieldMessageOverridesVariadicBuiltin(t *testing.T) {
+	is := assert.New(t)
+
+	// 1. field.validator custom message must override variadic builtin (isInt2).
+	v := Map(M{"age": 200})
+	v.StringRule("age", "int:1,100")
+	v.AddMessages(MS{"age.isInt": "{field} must be between 1 and 100"})
+	is.False(v.Validate())
+	is.Equal("age must be between 1 and 100", v.Errors.One())
+
+	// 2. field.validator<N> still takes precedence over field.validator.
+	v2 := Map(M{"age": 200})
+	v2.StringRule("age", "isInt:1,100")
+	v2.AddMessages(MS{
+		"age.isInt":  "general age int error",
+		"age.isInt2": "exact 2-arg age int error",
+	})
+	is.False(v2.Validate())
+	is.Equal("exact 2-arg age int error", v2.Errors.One())
+
+	// 3. Struct field-level message tag must override variadic builtin (isInt2).
+	s1 := &struct {
+		Age int `validate:"isInt:1,100" message:"Age must be 1-100"`
+	}{Age: 200}
+	v3 := Struct(s1)
+	is.False(v3.Validate())
+	is.Equal("Age must be 1-100", v3.Errors.One())
+
+	// 4. Struct field.validator message tag must override variadic builtin (stringLength2).
+	s2 := &struct {
+		Bio string `validate:"stringLength:3,10" message:"stringLength:Bio must be 3-10 chars"`
+	}{Bio: "hi"}
+	v4 := Struct(s2)
+	is.False(v4.Validate())
+	is.Equal("Bio must be 3-10 chars", v4.Errors.One())
+
+	// 5. Without custom field message, variadic builtin (isInt2) is still used.
+	v5 := Map(M{"age": 200})
+	v5.StringRule("age", "isInt:1,100")
+	is.False(v5.Validate())
+	is.Equal("age value must be an integer and in the range 1 - 100", v5.Errors.One())
+}
