@@ -561,19 +561,14 @@ func (t *Translator) findMessage(validator, field string, argLen int) string {
 	// eg: "age.isInt" "name.required"
 	fullKey := field + "." + validator
 
-	// validator support variadic params. eg: isInt1 isInt2
+	// validator support variadic params. eg: age.isInt1 age.isInt2
+	var lenStr string
 	if argLen > 0 {
-		lenStr := strconv.Itoa(argLen)
+		lenStr = strconv.Itoa(argLen)
 
 		// eg: "age.isInt1" "age.isInt2"
 		newFullKey := fullKey + lenStr
 		if msg, ok := t.lookupMessage(newFullKey); ok {
-			return msg
-		}
-
-		// eg: "isInt1" "isInt2"
-		newNameKey := validator + lenStr
-		if msg, ok := t.lookupMessage(newNameKey); ok {
 			return msg
 		}
 	}
@@ -593,6 +588,14 @@ func (t *Translator) findMessage(validator, field string, argLen int) string {
 	// validator key can't accidentally pick up a builtin message.
 	if t.messages != nil {
 		if msg, ok := t.messages[field]; ok {
+			return msg
+		}
+	}
+
+	// validator with arg count. eg: "isInt1" "isInt2"
+	if argLen > 0 {
+		newNameKey := validator + lenStr
+		if msg, ok := t.lookupMessage(newNameKey); ok {
 			return msg
 		}
 	}
