@@ -551,7 +551,11 @@ func (v *Validation) IsFormFile(fd *FormData, field string) (ok bool) {
 func (v *Validation) IsFormImage(fd *FormData, field string, exts ...string) (ok bool) {
 	field, _, expectArray := strings.Cut(field, ".*")
 	if expectArray {
-		for _, mime := range fd.FilesMimeType(field) {
+		mimes := fd.FilesMimeType(field)
+		if len(mimes) == 0 {
+			return false
+		}
+		for _, mime := range mimes {
 			if !v.isImageMimeTypes(mime, exts...) {
 				return false
 			}
@@ -585,7 +589,11 @@ func (v *Validation) InMimeTypes(fd *FormData, field, mimeType string, moreTypes
 	field, _, expectArray := strings.Cut(field, ".*")
 	mimeTypes := append(moreTypes, mimeType) //nolint:gocritic
 	if expectArray {
-		for _, mime := range fd.FilesMimeType(field) {
+		mimes := fd.FilesMimeType(field)
+		if len(mimes) == 0 {
+			return false
+		}
+		for _, mime := range mimes {
 			if !v.inMimeTypes(mime, mimeTypes) {
 				return false
 			}
