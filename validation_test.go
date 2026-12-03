@@ -559,6 +559,26 @@ func TestFromRequest_MultiFileForm(t *testing.T) {
 
 }
 
+func TestFormImageAndMimeTypes_MissingArrayField(t *testing.T) {
+	is := assert.New(t)
+	fd := newFormData()
+	v := fd.Validation()
+
+	is.False(v.IsFormImage(fd, "missing"))
+	is.False(v.IsFormImage(fd, "missing.*"))
+	is.False(v.InMimeTypes(fd, "missing", "image/jpeg"))
+	is.False(v.InMimeTypes(fd, "missing.*", "image/jpeg"))
+
+	v.SkipOnEmpty = false
+	v.AddRule("missing.*", "image")
+	is.False(v.Validate())
+
+	v.Reset()
+	v.SkipOnEmpty = false
+	v.AddRule("missing.*", "mimeTypes", "image/jpeg")
+	is.False(v.Validate())
+}
+
 func TestFromRequest_JSON(t *testing.T) {
 	// =================== POST: JSON body ===================
 	body := `{
