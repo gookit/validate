@@ -277,22 +277,22 @@ func differentialCases() []func() any {
 		func() any { return &ceCrossField{Pwd: "abc123", Confirm: " abc123 "} }, // trim 后相等
 		func() any { return &ceCrossField{Pwd: "abc123", Confirm: "abc123"} },
 		func() any { return &ceFilterMulti{Name: " Inhere ", Tag: " A "} }, // trim|lower 后合法
-		func() any { return &ceDefault{} },                                // 全默认 -> 合法
+		func() any { return &ceDefault{} },                                 // 全默认 -> 合法
 		func() any { return &ceDefault{Name: "alice", Age: 40} },
 		func() any { return &ceReqWith{A: "x", B: "y"} },
 		func() any { return &ceReqWith{} }, // A 为空 -> required_with 不触发,但 A required 失败
 		func() any { return &ceGtField{Min: 1, Max: 9} },
 		// --- 非法 ---
 		func() any { return invalidCheckUser() },
-		func() any { return &checkAddr{City: "x"} },                            // City 太短 + Zip 缺失
-		func() any { return &ceCrossField{Pwd: "abc123", Confirm: "xyz"} },     // 不等
-		func() any { return &ceFilterMulti{Name: " ab ", Tag: " z "} },         // name 太短 + tag 不在集合
-		func() any { return &ceFilterMulti{Name: " this-is-way-too-long " } },  // name 超长 + tag 缺失
-		func() any { return &ceDefault{Name: "x", Age: 5} },                    // name 太短
-		func() any { return &ceDefault{Age: 999} },                            // age 超 max
-		func() any { return &ceReqWith{A: "x"} },                              // A 存在 -> B 必填,B 空 -> 失败
-		func() any { return &ceGtField{Min: 9, Max: 1} },                       // max 不大于 min
-		func() any { return &ceGtField{Min: 5, Max: 5} },                       // 相等 -> 不满足 gt
+		func() any { return &checkAddr{City: "x"} },                          // City 太短 + Zip 缺失
+		func() any { return &ceCrossField{Pwd: "abc123", Confirm: "xyz"} },   // 不等
+		func() any { return &ceFilterMulti{Name: " ab ", Tag: " z "} },       // name 太短 + tag 不在集合
+		func() any { return &ceFilterMulti{Name: " this-is-way-too-long "} }, // name 超长 + tag 缺失
+		func() any { return &ceDefault{Name: "x", Age: 5} },                  // name 太短
+		func() any { return &ceDefault{Age: 999} },                           // age 超 max
+		func() any { return &ceReqWith{A: "x"} },                             // A 存在 -> B 必填,B 空 -> 失败
+		func() any { return &ceGtField{Min: 9, Max: 1} },                     // max 不大于 min
+		func() any { return &ceGtField{Min: 5, Max: 5} },                     // 相等 -> 不满足 gt
 	}
 }
 
@@ -394,10 +394,10 @@ func TestCheckErr_skipEmpty_semantics(t *testing.T) {
 // 合法/非法混合,断言各自结果正确(1 槽不串味)。
 func TestCheckErr_poolReuse_alternatingTypes(t *testing.T) {
 	for i := 0; i < 100; i++ {
-		assert.NoErr(t, CheckErr(validCheckUser()))                          // typeA 合法
-		assert.Err(t, CheckErr(&checkAddr{City: "x"}))                       // typeB 非法
+		assert.NoErr(t, CheckErr(validCheckUser()))                         // typeA 合法
+		assert.Err(t, CheckErr(&checkAddr{City: "x"}))                      // typeB 非法
 		assert.NoErr(t, CheckErr(&ceFilterMulti{Name: "inhere", Tag: "b"})) // typeC 合法
-		assert.Err(t, CheckErr(invalidCheckUser()))                          // typeA 非法
+		assert.Err(t, CheckErr(invalidCheckUser()))                         // typeA 非法
 		assert.NoErr(t, CheckErr(&checkAddr{City: "NYC", Zip: "10001"}))    // typeB 合法
 	}
 }
@@ -475,7 +475,7 @@ func TestCheckErr_scRV_nonPtr_vsCheck_differential(t *testing.T) {
 		func() any { return ceMultiNoDef{Name: "ab", Age: 30} },
 		// default/filter 非指针不可写回: 两路同机制 -> 结果一致(此处均为失败)。
 		func() any { return ceDefault{} },
-		func() any { return ceFilterMulti{Name: " Inhere ", Tag: " A " } },
+		func() any { return ceFilterMulti{Name: " Inhere ", Tag: " A "} },
 		func() any { return ceCrossField{Pwd: "abc123", Confirm: " abc123 "} },
 	}
 	for i, mk := range cases {

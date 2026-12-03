@@ -28,9 +28,9 @@ type FieldValue struct {
 	rt   reflect.Type  // = rv.Type(), lazy
 	real reflect.Value // de-pointered rv, lazy
 
-	srcSet   bool // src materialized (New: eager; NewRV: lazy until Src() called)
-	rvInit   bool // rv initialized
-	rtInit   bool // rt initialized (decoupled from rvInit so NewRV stays inlinable:
+	srcSet bool // src materialized (New: eager; NewRV: lazy until Src() called)
+	rvInit bool // rv initialized
+	rtInit bool // rt initialized (decoupled from rvInit so NewRV stays inlinable:
 	// NewRV sets rv eagerly but defers rt to RT() — computing rv.Type() in NewRV
 	// pushed its inline cost >budget, forcing the returned carrier to escape).
 	realInit bool // real initialized

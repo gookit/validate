@@ -57,10 +57,10 @@ func r25Matrix() []any {
 		sl, psl, arr, mp, pmp,
 		[]string{"x"}, []any{},
 		// pointers
-		ppi,        // *int
-		&ppi,       // **int 双指针
-		nilIntP,    // (*int)(nil)
-		nil,        // untyped nil
+		ppi,         // *int
+		&ppi,        // **int 双指针
+		nilIntP,     // (*int)(nil)
+		nil,         // untyped nil
 		NilObject{}, // 内部 NilObject
 	}
 }
@@ -168,13 +168,13 @@ func TestR25b_Contains_equiv(t *testing.T) {
 	}{
 		{[]string{"go", "rust"}, "go"},
 		{[]string{"go", "rust"}, "x"},
-		{psl, "rust"},        // *[]string 指针容器, 验证 RealV 解引用生效
-		{psl, "x"},           // 指针容器未命中
-		{mp, "a"},            // map key 命中
-		{mp, "zzz"},          // map key 未命中
+		{psl, "rust"},          // *[]string 指针容器, 验证 RealV 解引用生效
+		{psl, "x"},             // 指针容器未命中
+		{mp, "a"},              // map key 命中
+		{mp, "zzz"},            // map key 未命中
 		{"hello world", "wor"}, // string 包含
-		{"hello", "zzz"},     // string 不包含
-		{nil, "x"},           // nil 容器
+		{"hello", "zzz"},       // string 不包含
+		{nil, "x"},             // nil 容器
 	}
 	for _, c := range cases {
 		// switch 表达式

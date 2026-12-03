@@ -50,8 +50,8 @@ type someStruct struct{ A int }
 // untyped nil (for which NewRV cannot be exercised — reflect.ValueOf(nil) is
 // invalid; that path is covered by New only).
 func equivCases() []struct {
-	name      string
-	val       any
+	name       string
+	val        any
 	untypedNil bool
 } {
 	var nilPtr *int
@@ -169,8 +169,8 @@ func TestFieldValue_NewRV_InvalidNilRVal(t *testing.T) {
 	f := NewRV("", reflect.Value{}) // invalid
 	rv := f.RV()
 	assert.True(t, reflectx.IsNilRV(rv))
-	assert.True(t, f.IsEmpty())     // NilObject{} is empty
-	s, ok := f.String()             // nil-equivalent -> "", false
+	assert.True(t, f.IsEmpty()) // NilObject{} is empty
+	s, ok := f.String()         // nil-equivalent -> "", false
 	assert.False(t, ok)
 	assert.Eq(t, "", s)
 	// Src() for invalid -> nil (matches pre-refactor NewRV(invalid) leaving Src=nil).
