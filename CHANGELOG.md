@@ -15,6 +15,11 @@
   is vacuously true), so a form without the upload passed with `SkipOnEmpty = false` (see #365).
   The single-file case and the default `SkipOnEmpty = true` (an absent field is skipped) are
   unchanged.
+- A message set for one field and validator (`age.isInt`, or a `message:"..."` struct tag) is used
+  now even when the validator takes arguments: the built-in per-argument-count default (`isInt2`)
+  was looked up before it, so a rule such as `int:1,100` always reported the library text and
+  silently ignored the field message (see #366). `age.isInt2` still wins over `age.isInt`, and a
+  field without a custom message still falls back to the built-in text.
 
 ## v2.0.4
 
