@@ -10,6 +10,11 @@
   `FD2FFF4C-CC39-11E8-A8D5-F2801F1B9FD1`. RFC 4122 section 3 makes UUIDs case insensitive on input.
 - `isbn10` and `isbn13` check the check digit now. Before, any 10 or 13 digits passed, so
   `0596528311` and `9780596528318` (one digit off from real ISBNs) were accepted.
+- The file rules on a multi-file field (`photos.*`) fail now when the request carries no file for
+  it: `image` and `mimeTypes` looped over zero files and returned true ("every file is an image"
+  is vacuously true), so a form without the upload passed with `SkipOnEmpty = false` (see #365).
+  The single-file case and the default `SkipOnEmpty = true` (an absent field is skipped) are
+  unchanged.
 
 ## v2.0.4
 
