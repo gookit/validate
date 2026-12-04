@@ -1,5 +1,7 @@
 # CHANGE LOG
 
+## Unreleased
+
 ## v2.0.5
 
 - goutil is v0.10.0 now, where `mathutil.ToInt64` reports an error for a `uint`/`uint64` above
