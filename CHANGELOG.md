@@ -1,8 +1,8 @@
 # CHANGE LOG
 
-## Unreleased
+## v2.0.5
 
-- goutil is v0.9.0 now, where `mathutil.ToInt64` reports an error for a `uint`/`uint64` above
+- goutil is v0.10.0 now, where `mathutil.ToInt64` reports an error for a `uint`/`uint64` above
   `MaxInt64` instead of wrapping around to a negative number. The box-free compare fast path
   follows it, so a `uint64` field above `MaxInt64` is not compared as `-1` anymore: it matches
   the `mathutil.Compare` result (`false`) again.
