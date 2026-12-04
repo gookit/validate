@@ -8,6 +8,8 @@
   the `mathutil.Compare` result (`false`) again.
 - `uuid`, `uuid3`, `uuid4` and `uuid5` accept upper and mixed case hex digits now, for example
   `FD2FFF4C-CC39-11E8-A8D5-F2801F1B9FD1`. RFC 4122 section 3 makes UUIDs case insensitive on input.
+- `isIPv4` and `isCIDRv4` reject IPv4-mapped IPv6 text such as `::ffff:1.2.3.4` now, and `isIPv6`
+  and `isCIDRv6` accept it. Before, `net.ParseIP(...).To4()` made it pass as IPv4 and fail as IPv6.
 - `isbn10` and `isbn13` check the check digit now. Before, any 10 or 13 digits passed, so
   `0596528311` and `9780596528318` (one digit off from real ISBNs) were accepted.
 - The file rules on a multi-file field (`photos.*`) fail now when the request carries no file for
