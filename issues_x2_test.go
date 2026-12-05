@@ -244,14 +244,13 @@ func (c issue235Config) Messages() map[string]string {
 // https://github.com/gookit/validate/v2/issues/235 How do I validate slice of struct inside a struct?
 //
 // partial in v2.0:
-//   - 报告者最初的写法 `required_with:Nodes..Location`(跨切片元素的路径式 required_with)
-//     仍不能按预期工作: 即便第 1 个元素没有 Location, 它仍报 Nodes.1.Name 必填。这条
-//     路径式跨元素引用方式 v2.0 依旧不支持(still-broken, 见 t.Run "path-based...")。
+//   - `required_with:Nodes..Location` does not support relative slice indexes.
+//     Its empty index is treated as a missing path, not as a reference to Nodes.0.
 //   - issue 自带的"在切片字段上挂自定义校验器"workaround 在 v2.0 下完全可用
 //     (resolved): 给 Nodes 加 `validate:"customFunction"` tag 即可触发并逐元素校验,
 //     这也是推荐解法。
 func TestIssue_235_v2(t *testing.T) {
-	t.Run("path-based required_with across slice elements still misbehaves", func(t *testing.T) {
+	t.Run("empty slice index does not reference the first element", func(t *testing.T) {
 		type Node struct {
 			Name     string `validate:"required_with:Nodes..Location"`
 			Location string
@@ -259,14 +258,19 @@ func TestIssue_235_v2(t *testing.T) {
 		type Config struct {
 			Nodes []Node `validate:""`
 		}
-		// 第 2 个元素既无 Location 也无 Name, 按 required_with 语义不该报错,
-		// 但 v2.0 仍把 Nodes.1.Name 判为必填 —— 路径式跨元素引用未生效。
+		// The invalid reference must not make the second node's name required.
 		data := &Config{Nodes: []Node{{Name: "node1", Location: "A"}, {}}}
 		v := validate.Struct(data)
 		v.StopOnError = false
 		ok := v.Validate()
 		t.Logf("v2.0 path-based required_with #235: ok=%v errors=%v", ok, v.Errors)
-		assert.False(t, ok)
+		assert.True(t, ok)
+		assert.Empty(t, v.Errors)
+
+		// A valid explicit index still makes the dependent field required.
+		v = validate.Struct(data)
+		v.StringRule("Nodes.1.Name", "required_with:Nodes.0.Location")
+		assert.False(t, v.Validate())
 		assert.ErrSubMsg(t, v.Errors, "Nodes.1.Name")
 	})
 
