@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A slice or array index in a field path must be an integer now: a path segment that is not a number
+  (`Nodes..Location`) fell back to index 0 because `strconv.Atoi` failed and its error was ignored, so
+  `required_with:Nodes..Location` made `Nodes.1.Name` required even though the reference points at no
+  field. Such a segment is a missing path now, while an explicit index (`Nodes.0.Location`) still
+  resolves (see #368).
+
 ## v2.0.5
 
 - goutil is v0.10.0 now, where `mathutil.ToInt64` reports an error for a `uint`/`uint64` above
