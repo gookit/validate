@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gookit/goutil/jsonutil"
 	"github.com/gookit/goutil/strutil"
 	"github.com/gookit/validate/v2/internal/reflectx"
 )
@@ -285,15 +284,12 @@ func IsCIDR(s string) bool {
 	return err == nil
 }
 
-// IsJSON check if the string is valid JSON (note: uses json.Unmarshal).
+// IsJSON checks whether the string is a valid JSON object or array using Unmarshal.
 func IsJSON(s string) bool {
-	if s == "" {
+	trimmed := strings.TrimLeft(s, " \t\r\n")
+	if trimmed == "" || (trimmed[0] != '{' && trimmed[0] != '[') {
 		return false
 	}
-	if !jsonutil.IsJSONFast(s) {
-		return false
-	}
-
 	var js json.RawMessage
 	return Unmarshal([]byte(s), &js) == nil
 }
