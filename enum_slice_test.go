@@ -50,6 +50,23 @@ func TestInRule_sliceValue(t *testing.T) {
 	assert.False(t, validate.Struct(&notInForm{Tags: []string{"go", "java"}}).Validate())
 }
 
+func TestInRule_pointerToCollection(t *testing.T) {
+	type form struct {
+		Tags *[]string `validate:"in:go,php"`
+		IDs  *[2]int   `validate:"not_in:1,2"`
+	}
+	f := &form{Tags: &[]string{"go", "php"}, IDs: &[2]int{3, 4}}
+	assert.True(t, validate.Struct(f).Validate())
+
+	f.Tags = &[]string{"go", "java"}
+	f.IDs = &[2]int{1, 4}
+	v := validate.Struct(f)
+	v.StopOnError = false
+	assert.False(t, v.Validate())
+	assert.NotEmpty(t, v.Errors.Field("Tags"))
+	assert.NotEmpty(t, v.Errors.Field("IDs"))
+}
+
 func TestEnumInterfaceElements(t *testing.T) {
 	goTag := "go"
 	tests := []struct {
@@ -69,6 +86,10 @@ func TestEnumInterfaceElements(t *testing.T) {
 		{"unsupported map", []any{map[string]any{"tag": "go"}}, false, false},
 		{"unsupported slice", []any{[]string{"go"}}, false, false},
 		{"typed strings", []string{"go", "php"}, true, false},
+		{"slice pointer", &[]string{"go", "php"}, true, false},
+		{"array pointer", &[2]string{"java", "rust"}, false, true},
+		{"empty slice pointer", &[]string{}, true, true},
+		{"nil slice pointer", (*[]string)(nil), false, false},
 		{"typed pointers", []*string{nil, &goTag}, true, false},
 	}
 	for _, tt := range tests {
