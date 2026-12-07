@@ -7,6 +7,14 @@
   `required_with:Nodes..Location` made `Nodes.1.Name` required even though the reference points at no
   field. Such a segment is a missing path now, while an explicit index (`Nodes.0.Location`) still
   resolves (see #368).
+- A signed leading-dot float string (`-.5`, `+.5`, `-.5e2`) is a float now: the sign was only part of
+  the first mantissa branch of the `Float` pattern, so the `float` and `isFloat` rules rejected a form
+  that `strconv.ParseFloat` accepts. A sign without digits (`-.`, `+.`) and a dangling exponent
+  (`.5e`) are still rejected (see #369).
+- `IsJSON` accepts an object or array with whitespace around it or inside it (`{ }`, an indented
+  response body, `[1, 2]`) now: the compact-body heuristic required `s[1] == '"'` and a trailing
+  `}`/`]`, so a pretty-printed body failed a `json` rule. A scalar (`1`, `true`, `"x"`) is still not
+  a JSON container (see #370).
 
 ## v2.0.5
 
