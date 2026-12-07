@@ -76,7 +76,9 @@ func derefRV(rv reflect.Value) reflect.Value {
 // as soon as fn returns false, or when a value cannot be converted to a basic type.
 func eachBasicValue(fl *fieldval.FieldValue, fn func(v any) bool) bool {
 	rv := fl.RV()
-	if kind := rv.Kind(); kind != reflect.Slice && kind != reflect.Array {
+	// A pointer to a collection needs the same per-element checks as its value.
+	items := reflect.Indirect(rv)
+	if kind := items.Kind(); kind != reflect.Slice && kind != reflect.Array {
 		v, err := convEnumValue(rv)
 		if err != nil {
 			return false
@@ -84,10 +86,10 @@ func eachBasicValue(fl *fieldval.FieldValue, fn func(v any) bool) bool {
 		return fn(v)
 	}
 
-	for i := 0; i < rv.Len(); i++ {
+	for i := 0; i < items.Len(); i++ {
 		// JSON arrays hold their elements in interfaces. Unwrap those as well
 		// as pointers; nil elements have no value to check.
-		ev := derefRV(rv.Index(i))
+		ev := derefRV(items.Index(i))
 		if !ev.IsValid() {
 			continue
 		}
