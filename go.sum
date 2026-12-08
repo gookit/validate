@@ -1,5 +1,5 @@
-github.com/gookit/filter v1.2.3 h1:Zo7cBOtsVzAoa/jtf+Ury6zlsbJXqInFdUpbbnB2vMM=
-github.com/gookit/filter v1.2.3/go.mod h1:nFLJcOV8dRgS1iiX23gUQgmHUhpuS40qCvAGgIvA1pM=
+github.com/gookit/filter v1.2.4 h1:1/JP8Tdn4OQWf+ReRB7r2n6IfArGnGNs1x09lf1zhU0=
+github.com/gookit/filter v1.2.4/go.mod h1:V9ZoQ8sMC0CjHF7YdfGl7Jyh2fvC6vdMC0xAk2dzMVw=
 github.com/gookit/goutil v0.10.0 h1:B4dwxNyPE/dfwqaGSiAbZ0sfgc61GAtxZMx1UPEjwNM=
 github.com/gookit/goutil v0.10.0/go.mod h1:vJS9HXctYTCLtCsZot5L5xF+O1oR17cDYO9R0HxBmnU=
 golang.org/x/sync v0.11.0 h1:GGz8+XQP4FvTTrjZPzNKTMFtSXH80RAzG+5ghFPgK9w=

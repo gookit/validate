@@ -3,7 +3,7 @@ module github.com/gookit/validate/v2
 go 1.21
 
 require (
-	github.com/gookit/filter v1.2.3
+	github.com/gookit/filter v1.2.4
 	github.com/gookit/goutil v0.10.0
 )
 
