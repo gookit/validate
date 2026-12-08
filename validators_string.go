@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/gookit/goutil/strutil"
 	"github.com/gookit/validate/v2/internal/reflectx"
@@ -22,9 +23,9 @@ var ActiveURLTimeout = 5 * time.Second
  * region global: string validators
  *************************************************************/
 
-// HasWhitespace check. eg "10"
+// HasWhitespace reports whether s contains any Unicode whitespace.
 func HasWhitespace(s string) bool {
-	return s != "" && strings.ContainsRune(s, ' ')
+	return strings.ContainsFunc(s, unicode.IsSpace)
 }
 
 // IsIntString check. eg "10"
