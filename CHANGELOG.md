@@ -19,6 +19,10 @@
   the pointer was not dereferenced, so `*[]string` fell back to the single-value comparison and
   the whole collection was compared as one value, which never matched. A nil pointer still
   matches neither rule (see #372).
+- The error text of a failed validation is stable now: `Errors.String()` and `MS.String()` ranged the
+  maps to build the message, so the same set of errors printed in a different order on almost every
+  call. Fields and messages are printed in sorted order; the single-error short form
+  (`required: name is required`) is unchanged (see #371).
 
 ## v2.0.5
 
