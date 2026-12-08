@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -111,8 +112,17 @@ func (es Errors) String() string {
 		return ""
 	}
 
+	// sort the field names, a map range would print the fields in a different
+	// order on every call.
+	fields := make([]string, 0, ln)
+	for field := range es {
+		fields = append(fields, field)
+	}
+	slices.Sort(fields)
+
 	buf := new(bytes.Buffer)
-	for field, fe := range es {
+	for _, field := range fields {
+		fe := es[field]
 		// only one error, return simple format: "field: message"
 		if ln == 1 && len(fe) == 1 {
 			for vName, msg := range fe {

@@ -42,10 +42,12 @@ func (ms MS) String() string {
 		return ""
 	}
 
+	// walk the messages in sorted order, a map range would print them in a
+	// different order on every call.
 	ss := make([]string, 0, len(ms))
-	for name, msg := range ms {
+	ms.OrderedRange(func(name, msg string) {
 		ss = append(ss, " "+name+": "+msg)
-	}
+	})
 
 	return strings.Join(ss, "\n")
 }
