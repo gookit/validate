@@ -15,6 +15,10 @@
   response body, `[1, 2]`) now: the compact-body heuristic required `s[1] == '"'` and a trailing
   `}`/`]`, so a pretty-printed body failed a `json` rule. A scalar (`1`, `true`, `"x"`) is still not
   a JSON container (see #370).
+- `HasWhitespace` and the `hasWhitespace`/`has_whitespace`/`has_wp` rules recognize any Unicode
+  whitespace: a tab, a newline and a non-breaking space were rejected, because the check looked for
+  an ASCII space only. The rule messages say "whitespace" now instead of "spaces"
+  (see #374).
 - A pointer to a slice or array is checked per element by the `in`/`not_in` (enum) rules now:
   the pointer was not dereferenced, so `*[]string` fell back to the single-value comparison and
   the whole collection was compared as one value, which never matched. A nil pointer still

@@ -78,7 +78,7 @@ var Data = map[string]string{
 	"gteDate": "{field} 日期應該等於 %s 或者在其之後",
 	"lteDate": "{field} 日期應該等於 %s 或者在其之前",
 	// check char
-	"hasWhitespace":  "{field} 值應該包含空格",
+	"hasWhitespace":  "{field} 值應該包含空白字元",
 	"ascii":          "{field} 值應該是壹個 ASCII 字符串",
 	"alpha":          "{field} 值僅包含字母字符",
 	"alphaNum":       "{field} 值僅包含字母字符和數字",

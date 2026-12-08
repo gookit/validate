@@ -90,7 +90,7 @@ var Data = map[string]string{
 	"gteDate": "{field} должно быть датой после %s включительно",
 	"lteDate": "{field} должно быть датой до %s включительно",
 	// check char
-	"hasWhitespace":  "{field} должно содержать пробелы",
+	"hasWhitespace":  "{field} должно содержать пробельный символ",
 	"ascii":          "{field} должно быть ASCII строкой",
 	"alpha":          "{field} содержит только буквы",
 	"alphaNum":       "{field} содержит только буквы и числа",

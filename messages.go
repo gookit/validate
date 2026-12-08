@@ -239,7 +239,7 @@ var builtinMessages = map[string]string{
 	"gteDate": "{field} value should be after or equal to %s",
 	"lteDate": "{field} value should be before or equal to %s",
 	// check char
-	"hasWhitespace":  "{field} value should contains spaces",
+	"hasWhitespace":  "{field} value should contain whitespace",
 	"ascii":          "{field} value should be an ASCII string",
 	"alpha":          "{field} value contains only alpha char",
 	"alphaNum":       "{field} value contains only alpha char and num",
