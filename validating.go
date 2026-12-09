@@ -733,6 +733,13 @@ func callValidator(v *Validation, fm *funcMeta, field string, val any, args []an
 		} else {
 			ok = NotIn(val, args[0])
 		}
+	case "isEqual", "notEqual":
+		c := vfv
+		if c == nil {
+			c = fieldval.New(field, val)
+		}
+		sv := c.RealV().Interface()
+		ok = IsEqual(sv, eqRuleArg(sv, args[0])) == (fm.name == "isEqual")
 	case "isInt":
 		if argLn := len(args); argLn == 0 {
 			if vfv != nil {
