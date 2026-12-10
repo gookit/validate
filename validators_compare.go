@@ -3,6 +3,7 @@ package validate
 import (
 	"bytes"
 	"reflect"
+	"strconv"
 	"time"
 	"unicode/utf8"
 
@@ -89,6 +90,40 @@ func IsEqual(val, wantVal any) bool {
 
 // NotEqual check
 func NotEqual(val, wantVal any) bool { return !IsEqual(val, wantVal) }
+
+// eqRuleArg converts the string argument of the eq/ne rules (eg. "18" of "eq:18")
+// to the kind of the field value, so an int, uint, float or bool value can equal it.
+// The argument is returned unchanged when it is not a string or does not parse.
+func eqRuleArg(val, arg any) any {
+	s, ok := arg.(string)
+	if !ok || val == nil {
+		return arg
+	}
+
+	var (
+		want any
+		err  error
+	)
+	rv := reflectx.RemoveValuePtr(reflect.ValueOf(val))
+	switch rv.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		want, err = strconv.ParseInt(s, 10, 64)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		want, err = strconv.ParseUint(s, 10, 64)
+	case reflect.Float32, reflect.Float64:
+		// parse with the precision of the value, so a float32 0.1 equals "0.1"
+		want, err = strconv.ParseFloat(s, rv.Type().Bits())
+	case reflect.Bool:
+		want, err = strconv.ParseBool(s)
+	default:
+		return arg
+	}
+
+	if err != nil {
+		return arg
+	}
+	return want
+}
 
 // IntEqual check
 func IntEqual(val any, wantVal int64) bool {
