@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `eq` and `ne` compare the rule argument as the type of the field now: the argument was compared as a
+  string, so a number or bool field never matched — `Map{"age": 18}` with `eq:18` failed and `ne:18`
+  passed. The argument is parsed with the field's kind (a `float32` field at 32-bit precision), while a
+  string field and an argument that does not parse keep the previous comparison. **This changes
+  validation results**: `ne` on a number or bool field used to pass for every value and can fail now
+  (see #375).
 - A slice or array index in a field path must be an integer now: a path segment that is not a number
   (`Nodes..Location`) fell back to index 0 because `strconv.Atoi` failed and its error was ignored, so
   `required_with:Nodes..Location` made `Nodes.1.Name` required even though the reference points at no
