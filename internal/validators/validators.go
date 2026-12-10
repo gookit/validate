@@ -11,7 +11,10 @@ package validators
 import (
 	"math"
 	"reflect"
+	"strconv"
+	"strings"
 
+	"github.com/gookit/goutil/comdef"
 	"github.com/gookit/goutil/mathutil"
 	"github.com/gookit/goutil/strutil"
 
@@ -65,10 +68,14 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 
 	// an integer value with a bound that has a fraction, eg. "1.5" of "gt:1.5":
 	// mathutil.ToInt64 rounds such a string ("1.5" -> 2) and truncates a float
-	// (1.5 -> 1), so compare both as float64 instead.
-	if n, ok := intAsFloat(rv); ok {
-		if f, ok := fractionalBound(dstVal); ok {
-			return mathutil.CompFloat(n, f, op)
+	// (1.5 -> 1), so compare both as float64 instead. Only the bound forms that
+	// can carry a fraction are looked at (the same set fractionalBound handles).
+	switch dstVal.(type) {
+	case string, float32, float64, *float64, comdef.Float64able:
+		if n, ok := intAsFloat(rv); ok {
+			if f, ok := fractionalBound(dstVal); ok {
+				return mathutil.CompFloat(n, f, op)
+			}
 		}
 	}
 
@@ -91,11 +98,21 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 // intAsFloat returns the value of an int(X) or uint(X) field, or of a pointer to
 // one, as a float64. Only the types mathutil compares as int64 are accepted.
 func intAsFloat(rv reflect.Value) (float64, bool) {
-	rv = reflect.Indirect(rv)
-	if !rv.IsValid() {
-		return 0, false
+	if k := rv.Kind(); k != reflect.Ptr {
+		// cheap reject: a float / string / bool / struct field is not on this path
+		// at all, so the type switch below is not even entered for it
+		if k < reflect.Int || k > reflect.Uint64 {
+			return 0, false
+		}
+	} else {
+		rv = reflect.Indirect(rv)
+		if !rv.IsValid() {
+			return 0, false
+		}
 	}
 
+	// the type switch (not rv.Kind()) keeps a named int type out, exactly like
+	// compareRV: mathutil compares a named int via ToInt64, which does not convert.
 	switch rv.Type() {
 	case intType, int8Type, int16Type, int32Type, int64Type:
 		return float64(rv.Int()), true
@@ -108,12 +125,61 @@ func intAsFloat(rv reflect.Value) (float64, bool) {
 // fractionalBound returns the bound as a float64 when it is a number with a
 // fraction. Such a float is below 2^52 in magnitude, so an integer converted to
 // float64 compares with it the same way as the integer itself.
+//
+// Only the types that can carry a fraction are converted, so the hot path of an
+// integer field with an integral bound (eg. "max:100") is rejected on the type,
+// or on the absence of '.'/'e' in a string, without calling mathutil.ToFloat —
+// that one allocates a ConvOption on every call.
 func fractionalBound(dstVal any) (float64, bool) {
-	f, err := mathutil.ToFloat(dstVal)
-	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f == math.Trunc(f) {
+	var f float64
+
+	switch val := dstVal.(type) {
+	case float64:
+		f = val
+	case float32:
+		f = float64(val)
+	case *float64:
+		if val == nil {
+			return 0, false
+		}
+		f = *val
+	case string:
+		if !hasFractionMark(val) { // never fractional, skip the parse
+			return 0, false
+		}
+		fVal, err := strconv.ParseFloat(strings.TrimSpace(val), 64)
+		if err != nil {
+			return 0, false
+		}
+		f = fVal
+	case comdef.Float64able: // eg. json.Number
+		fVal, err := val.Float64()
+		if err != nil {
+			return 0, false
+		}
+		f = fVal
+	default:
+		// intX/uintX/nil/bool/...: mathutil.ToInt64 either yields an integer or an
+		// error, so there is no fraction to keep.
+		return 0, false
+	}
+
+	if math.IsNaN(f) || math.IsInf(f, 0) || f == math.Trunc(f) {
 		return 0, false
 	}
 	return f, true
+}
+
+// hasFractionMark reports whether a numeric string can hold a fraction: it needs
+// a '.' or an exponent. Cheaper than strings.ContainsAny on this hot path.
+func hasFractionMark(s string) bool {
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '.', 'e', 'E':
+			return true
+		}
+	}
+	return false
 }
 
 // compareRV compares a non-pointer field value held as reflect.Value against
