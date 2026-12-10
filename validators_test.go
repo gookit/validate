@@ -262,7 +262,7 @@ func TestMin(t *testing.T) {
 		{val: float32(3.2), min: 3.1},
 		{val: 3.2, min: 3.2},
 		{val: 3.2, min: "3.2"},
-		{val: 3, min: 3.2},
+		{val: 4, min: 3.2},
 		{val: 0.02, min: 0.01},
 		{val: 0.02, min: 0.02},
 	}
@@ -273,6 +273,7 @@ func TestMin(t *testing.T) {
 	// fail
 	tests = []struct{ val, min any }{
 		{val: 3.1, min: 3.2},
+		{val: 3, min: 3.2},
 		{nil, 3},
 		{"abc", "def"},
 		{3, nil},

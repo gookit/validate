@@ -59,9 +59,18 @@ func compareAny(srcVal, dstVal any, op string) bool {
 // valueCompare reuses fl's cached RV() to avoid the second reflect.ValueOf done
 // inside reflectx.ValueCompare's IndirectValue. The pointer-deref / string
 // branch / numeric branch semantics are kept byte-for-byte identical to
-// reflectx.ValueCompare.
+// reflectx.ValueCompare, except for an integer value with a fractional bound.
 func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	rv := fl.RV()
+
+	// an integer value with a bound that has a fraction, eg. "1.5" of "gt:1.5":
+	// mathutil.ToInt64 rounds such a string ("1.5" -> 2) and truncates a float
+	// (1.5 -> 1), so compare both as float64 instead.
+	if n, ok := intAsFloat(rv); ok {
+		if f, ok := fractionalBound(dstVal); ok {
+			return mathutil.CompFloat(n, f, op)
+		}
+	}
 
 	if rv.Kind() == reflect.Ptr {
 		// pointer field (not on the bench / 0-alloc hot path): keep the exact
@@ -77,6 +86,34 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	// non-pointer: stay box-free for the provably-equivalent concrete forms,
 	// otherwise fall back to compareAny (boxing, exact behavior).
 	return compareRV(rv, dstVal, op)
+}
+
+// intAsFloat returns the value of an int(X) or uint(X) field, or of a pointer to
+// one, as a float64. Only the types mathutil compares as int64 are accepted.
+func intAsFloat(rv reflect.Value) (float64, bool) {
+	rv = reflect.Indirect(rv)
+	if !rv.IsValid() {
+		return 0, false
+	}
+
+	switch rv.Type() {
+	case intType, int8Type, int16Type, int32Type, int64Type:
+		return float64(rv.Int()), true
+	case uintType, uint8Type, uint16Type, uint32Type, uint64Type:
+		return float64(rv.Uint()), true
+	}
+	return 0, false
+}
+
+// fractionalBound returns the bound as a float64 when it is a number with a
+// fraction. Such a float is below 2^52 in magnitude, so an integer converted to
+// float64 compares with it the same way as the integer itself.
+func fractionalBound(dstVal any) (float64, bool) {
+	f, err := mathutil.ToFloat(dstVal)
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f == math.Trunc(f) {
+		return 0, false
+	}
+	return f, true
 }
 
 // compareRV compares a non-pointer field value held as reflect.Value against
