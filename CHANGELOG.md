@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `gt`, `gte`/`min`, `lt`, `lte`/`max` and `between` compare an integer field against an argument
+  with a fraction as a number now: the argument went through `mathutil.ToInt64`, which rounds a
+  numeric string (`"1.5"` -> 2) and truncates a float (`1.5` -> 1), so `max:2.5` accepted 3,
+  `min:1.4` accepted 1 and `lt:1.4` rejected 1 on an `int`/`uint` field (or a pointer to one), and
+  `Min(3, 3.2)` returned true. When the argument has a fraction both sides are compared as
+  `float64`, which is exact below 2^52; an integral argument, a named int type and a `uint64`
+  above `MaxInt64` are compared as before (see #376).
 - `eq` and `ne` compare the rule argument as the type of the field now: the argument was compared as a
   string, so a number or bool field never matched — `Map{"age": 18}` with `eq:18` failed and `ne:18`
   passed. The argument is parsed with the field's kind (a `float32` field at 32-bit precision), while a
