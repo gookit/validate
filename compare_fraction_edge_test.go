@@ -44,3 +44,32 @@ func TestCompareRulesFractionalBoundEdge(t *testing.T) {
 	assert.False(t, Gt(uint64(math.MaxUint64), "1"))
 	assert.True(t, Gt(uint64(math.MaxUint64), "1.5"))
 }
+
+// TestCompareFieldRulesFractionalBound checks the cross-field rules, which compare
+// two field values. An int field against a float field holding a fraction was
+// compared with the fraction cut off, so `qty=1` with `ltField:price` (price 1.5)
+// failed: the two sides go through the same compare path as the gt/lt rules now.
+func TestCompareFieldRulesFractionalBound(t *testing.T) {
+	lt := func(data map[string]any, rule string) bool {
+		v := Map(data)
+		v.StringRule("qty", rule)
+		return v.Validate()
+	}
+
+	assert.True(t, lt(map[string]any{"qty": 1, "price": 1.5}, "ltField:price"))
+	assert.True(t, lt(map[string]any{"qty": 1, "price": 1.5}, "lteField:price"))
+	assert.False(t, lt(map[string]any{"qty": 2, "price": 1.5}, "ltField:price"))
+	assert.True(t, lt(map[string]any{"qty": 2, "price": 1.5}, "gtField:price"))
+	assert.False(t, lt(map[string]any{"qty": 1, "price": 1.5}, "gteField:price"))
+	assert.True(t, lt(map[string]any{"qty": 2, "price": 1.5}, "gteField:price"))
+
+	// the same the other way around: a float field against an int field
+	assert.True(t, lt(map[string]any{"qty": 1.5, "price": 1}, "gtField:price"))
+
+	// an int field against an int field, and the lexicographic string compare, are
+	// unchanged
+	assert.True(t, lt(map[string]any{"qty": 3, "price": 2}, "gtField:price"))
+	assert.False(t, lt(map[string]any{"qty": 2, "price": 3}, "gtField:price"))
+	assert.True(t, lt(map[string]any{"qty": "b", "price": "a"}, "gtField:price"))
+	assert.False(t, lt(map[string]any{"qty": "a", "price": "b"}, "gtField:price"))
+}

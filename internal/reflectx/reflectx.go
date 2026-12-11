@@ -7,9 +7,7 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/gookit/goutil/mathutil"
 	"github.com/gookit/goutil/reflects"
-	"github.com/gookit/goutil/strutil"
 )
 
 // ErrConvertFail error. Mirrors validate.ErrConvertFail; kept as a separate
@@ -43,26 +41,6 @@ func IsNilObj(val any) bool {
 // from the reflect.Value.
 func IsNilRV(rv reflect.Value) bool {
 	return !rv.IsValid() || rv.Type() == nilRType
-}
-
-// ValueCompare value compare.
-//
-// only check for: int(X), uint(X), float(X), string.
-func ValueCompare(srcVal, dstVal any, op string) (ok bool) {
-	srcVal = IndirectValue(srcVal)
-
-	// string compare
-	if str1, ok := srcVal.(string); ok {
-		str2, err := strutil.ToString(dstVal)
-		if err != nil {
-			return false
-		}
-
-		return strutil.Compare(str1, str2, op)
-	}
-
-	// as int or float to compare
-	return mathutil.Compare(srcVal, dstVal, op)
 }
 
 // GetVariadicKind name.

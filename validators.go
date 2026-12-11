@@ -450,6 +450,9 @@ func (v *Validation) NeField(val any, dstField string) bool {
 }
 
 // GtField value should GT the dst field value
+//
+// It compares through the same path as the gt rule (see Gt), so an int field and a
+// float field holding a fraction are compared as floats, not with the fraction cut.
 func (v *Validation) GtField(val any, dstField string) bool {
 	// get dst field value.
 	dstVal, has := v.Get(dstField)
@@ -457,7 +460,7 @@ func (v *Validation) GtField(val any, dstField string) bool {
 		return false
 	}
 
-	return reflectx.ValueCompare(val, dstVal, ">")
+	return Gt(val, dstVal)
 }
 
 // GteField value should GTE the dst field value
@@ -467,7 +470,7 @@ func (v *Validation) GteField(val any, dstField string) bool {
 		return false
 	}
 
-	return reflectx.ValueCompare(val, dstVal, ">=")
+	return Gte(val, dstVal)
 }
 
 // LtField value should LT the dst field value
@@ -478,7 +481,7 @@ func (v *Validation) LtField(val any, dstField string) bool {
 		return false
 	}
 
-	return reflectx.ValueCompare(val, dstVal, "<")
+	return Lt(val, dstVal)
 }
 
 // LteField value should LTE the dst field value(for int, string)
@@ -489,7 +492,7 @@ func (v *Validation) LteField(val any, dstField string) bool {
 		return false
 	}
 
-	return reflectx.ValueCompare(val, dstVal, "<=")
+	return Lte(val, dstVal)
 }
 
 /*
