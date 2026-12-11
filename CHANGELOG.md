@@ -9,6 +9,12 @@
   `Min(3, 3.2)` returned true. When the argument has a fraction both sides are compared as
   `float64`, which is exact below 2^52; an integral argument, a named int type and a `uint64`
   above `MaxInt64` are compared as before (see #376).
+- The `gtField`, `gteField`, `ltField` and `lteField` rules compare through the same path as `gt`,
+  `gte`, `lt` and `lte` now, so the same fractional argument handling applies to them: `qty` at 1
+  with `ltField:price` failed when `price` was `1.5`, because the two sides were compared as
+  integers with the fraction cut off (1 < 1.5 read as 1 < 1). Integral fields and string fields
+  compare as before, and `internal/reflectx.ValueCompare` — the second, any-based copy of the
+  compare rules — is gone.
 - `eq` and `ne` compare the rule argument as the type of the field now: the argument was compared as a
   string, so a number or bool field never matched — `Map{"age": 18}` with `eq:18` failed and `ne:18`
   passed. The argument is parsed with the field's kind (a `float32` field at 32-bit precision), while a
