@@ -486,7 +486,7 @@ zhcn.RegisterGlobal()
 
 // ... ...
 
-v := validate.New()
+v := validate.New(data)
 
 // only for current Validation
 zhcn.Register(v)
@@ -891,12 +891,11 @@ func main()  {
 `int/toInt`  | Convert value(string/intX/floatX) to `int` type `v.FilterRule("id", "int")`
 `uint/toUint`  | Convert value(string/intX/floatX) to `uint` type `v.FilterRule("id", "uint")`
 `int64/toInt64`  | Convert value(string/intX/floatX) to `int64` type `v.FilterRule("id", "int64")`
-`float/toFloat`  | Convert value(string/intX/floatX) to `float` type
+`float`  | Convert value(string/intX/floatX) to `float` type
 `bool/toBool`  | Convert string value to bool. (`true`: "1", "on", "yes", "true", `false`: "0", "off", "no", "false")
 `trim/trimSpace`  | Clean up whitespace characters on both sides of the string
 `ltrim/trimLeft`  | Clean up whitespace characters on left sides of the string
 `rtrim/trimRight`  | Clean up whitespace characters on right sides of the string
-`int/integer`  | Convert value(string/intX/floatX) to int type `v.FilterRule("id", "int")`
 `lower/lowercase` | Convert string to lowercase
 `upper/uppercase` | Convert string to uppercase
 `lcFirst/lowerFirst` | Convert the first character of a string to lowercase
@@ -908,7 +907,7 @@ func main()  {
 `escapeHtml/escapeHTML` | Escape HTML string.
 `str2ints/strToInts` | Convert string to int slice `[]int` 
 `str2time/strToTime` | Convert date string to `time.Time`.
-`str2arr/str2array/strToArray` | Convert string to string slice `[]string`
+`str2arr/str2array/strToArr` | Convert string to string slice `[]string`
 
 ## 欢迎Star
 
