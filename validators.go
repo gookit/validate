@@ -356,7 +356,7 @@ func (v *Validation) RequiredUnless(sourceField string, val any, kvs ...string) 
 		return true
 	}
 
-	return !IsEmpty(val) || v.isIgnoreableZeroNumeric(sourceField)
+	return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 }
 
 // RequiredWith field under validation must be present and not empty only
