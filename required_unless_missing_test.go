@@ -9,11 +9,16 @@ import (
 )
 
 func TestRequiredUnlessMissingField(t *testing.T) {
+	guest, member, empty := "guest", "member", ""
 	for _, tt := range []struct {
 		name string
 		data map[string]any
 		want bool
 	}{
+		{"matching pointer dependency", map[string]any{"mode": &guest}, true},
+		{"other pointer dependency", map[string]any{"mode": &member}, false},
+		{"nil pointer dependency", map[string]any{"mode": (*string)(nil)}, false},
+		{"pointer to empty value", map[string]any{"mode": &member, "name": &empty}, false},
 		{"missing dependency and value", map[string]any{}, false},
 		{"missing dependency with empty value", map[string]any{"name": ""}, false},
 		{"missing dependency with value", map[string]any{"name": "Ada"}, true},
