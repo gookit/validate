@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `required_unless` treats a pointer to an empty value as empty now, like `required_if` does since
+  v2.0.4: a `*string` pointing at `""` (or a nil pointer) satisfied `required_unless:mode,guest` even
+  when the dependency was not matched. The other `required*` rules (`required`, `required_with`,
+  `required_with_all`, `required_without`, `required_without_all`) still look at the pointer itself
+  (see #378).
 - `gt`, `gte`/`min`, `lt`, `lte`/`max` and `between` compare an integer field against an argument
   with a fraction as a number now: the argument went through `mathutil.ToInt64`, which rounds a
   numeric string (`"1.5"` -> 2) and truncates a float (`1.5` -> 1), so `max:2.5` accepted 3,
