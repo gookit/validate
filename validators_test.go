@@ -498,6 +498,24 @@ func TestStringCheck(t *testing.T) {
 	is.True(Regexp("123", "[0-9]+"))
 }
 
+func TestIsUUID7(t *testing.T) {
+	const id = "017f22e2-79b0-7cc3-98c4-dc0c0c07398f" // RFC 9562, Appendix A.6
+	is := assert.New(t)
+	is.True(IsUUID7(id))
+	is.True(IsUUID7("017F22E2-79B0-7CC3-98C4-DC0C0C07398F"))
+	is.False(IsUUID7("017f22e2-79b0-7cc3-18c4-dc0c0c07398f")) // wrong variant
+	is.False(IsUUID7("017f22e2-79b0-7cc3-98c4-dc0c0c07398"))
+	is.False(IsUUID7(""))
+
+	type record struct {
+		ID string `validate:"uuid7"`
+	}
+	is.True(Struct(&record{ID: id}).Validate())
+	v := Struct(&record{ID: "8098f6fb-1557-4633-b82b-40e1b26137bf"}) // v4
+	is.False(v.Validate())
+	is.StrContains(v.Errors.FieldOne("ID"), "version 7 UUID")
+}
+
 func TestStringCheck_Case(t *testing.T) {
 	is := assert.New(t)
 

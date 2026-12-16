@@ -271,6 +271,7 @@ var builtinMessages = map[string]string{
 	"uuid3":          "{field} value should be a UUID3 string",
 	"uuid4":          "{field} value should be a UUID4 string",
 	"uuid5":          "{field} value should be a UUID5 string",
+	"uuid7":          "{field} value should be a version 7 UUID",
 	"filePath":       "{field} value should be an existing file path",
 	"unixPath":       "{field} value should be a unix path string",
 	"winPath":        "{field} value should be a windows path string",

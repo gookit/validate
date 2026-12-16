@@ -960,6 +960,10 @@ func callValidator(v *Validation, fm *funcMeta, field string, val any, args []an
 		if s, sok := fieldStr(vfv, val); sok {
 			ok = IsUUID5(s)
 		}
+	case "isUUID7":
+		if s, sok := fieldStr(vfv, val); sok {
+			ok = IsUUID7(s)
+		}
 	case "isBase64":
 		if s, sok := fieldStr(vfv, val); sok {
 			ok = IsBase64(s)

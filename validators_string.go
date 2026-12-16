@@ -228,6 +228,9 @@ func IsUUID4(s string) bool { return s != "" && rxUUID4.MatchString(s) }
 // IsUUID5 string
 func IsUUID5(s string) bool { return s != "" && rxUUID5.MatchString(s) }
 
+// IsUUID7 reports whether s is a version 7 UUID as defined by RFC 9562.
+func IsUUID7(s string) bool { return s != "" && rxUUID7.MatchString(s) }
+
 // IsIP is the validation function for validating if the field's value is a valid v4 or v6 IP address.
 func IsIP(s string) bool { return s != "" && net.ParseIP(s) != nil }
 
