@@ -54,7 +54,7 @@ var (
 	// rxUserDot        = regexp.MustCompile("(^[.]{1})|([.]{1}$)|([.]{2,})")
 	rxEmail     = regexp.MustCompile(Email)
 	rxISBN10    = regexp.MustCompile(`^(?:\d{9}X|\d{10})$`)
-	rxISBN13    = regexp.MustCompile(`^\d{13}$`)
+	rxISBN13    = regexp.MustCompile(`^(?:978\d|979[1-9])\d{9}$`)
 	rxUUID3     = regexp.MustCompile(UUID3)
 	rxUUID4     = regexp.MustCompile(UUID4)
 	rxUUID5     = regexp.MustCompile(UUID5)
