@@ -20,6 +20,7 @@ const (
 	UUID3     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-3[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 	UUID4     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 	UUID5     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+	UUID7     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 	UUID      = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 	Int       = "^(?:[-+]?(?:0|[1-9][0-9]*))$"
 	Float     = "^[-+]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
@@ -57,6 +58,7 @@ var (
 	rxUUID3     = regexp.MustCompile(UUID3)
 	rxUUID4     = regexp.MustCompile(UUID4)
 	rxUUID5     = regexp.MustCompile(UUID5)
+	rxUUID7     = regexp.MustCompile(UUID7)
 	rxUUID      = regexp.MustCompile(UUID)
 	rxAlpha     = regexp.MustCompile("^[a-zA-Z]+$")
 	rxAlphaNum  = regexp.MustCompile("^[a-zA-Z0-9]+$")

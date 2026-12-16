@@ -132,6 +132,7 @@ var validatorValues = map[string]reflect.Value{
 	"isUUID3":     reflect.ValueOf(IsUUID3),
 	"isUUID4":     reflect.ValueOf(IsUUID4),
 	"isUUID5":     reflect.ValueOf(IsUUID5),
+	"isUUID7":     reflect.ValueOf(IsUUID7),
 	// file system
 	"pathExists": reflect.ValueOf(PathExists),
 	"isDirPath":  reflect.ValueOf(IsDirPath),
@@ -336,6 +337,8 @@ var validatorAliases = map[string]string{
 	"UUID4":      "isUUID4",
 	"uuid5":      "isUUID5",
 	"UUID5":      "isUUID5",
+	"uuid7":      "isUUID7",
+	"UUID7":      "isUUID7",
 	"cnMobile":   "isCnMobile",
 	"cn_mobile":  "isCnMobile",
 	// file system

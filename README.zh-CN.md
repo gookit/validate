@@ -867,6 +867,7 @@ func main()  {
 `uuid3/isUUID3` | 检查值是UUID3字符串
 `uuid4/isUUID4` | 检查值是UUID4字符串
 `uuid5/isUUID5` | 检查值是UUID5字符串
+`uuid7/isUUID7` | 检查值是UUID7字符串
 `filePath/isFilePath` | 检查值是一个存在的文件路径
 `pathExist/pathExists` | 检查值是一个存在的路径(文件或目录)。
 `dirPath/isDirPath` | 检查值是一个存在的本地目录路径。

@@ -942,6 +942,7 @@ validator/aliases | description
 `uuid3/isUUID3` | Check value is UUID3 string.
 `uuid4/isUUID4` | Check value is UUID4 string.
 `uuid5/isUUID5` | Check value is UUID5 string.
+`uuid7/isUUID7` | Check whether the value is a version 7 UUID (RFC 9562).
 `filePath/isFilePath` | Check value is an existing file path
 `pathExist/pathExists` | Check value is an existing path(file or directory).
 `dirPath/isDirPath` | Check value is an existing local directory path.

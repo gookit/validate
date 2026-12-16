@@ -110,6 +110,7 @@ var Data = map[string]string{
 	"uuid3":          "{field} 值應該是壹個UUID3字符串",
 	"uuid4":          "{field} 值應該是壹個UUID4字符串",
 	"uuid5":          "{field} 值應該是壹個UUID5字符串",
+	"uuid7":          "{field} 值應該是一個UUID7字符串",
 	"filePath":       "{field} 值應該是壹個存在的文件路徑",
 	"unixPath":       "{field} 值應該是壹個Unix路徑字符串",
 	"winPath":        "{field} 值應該是壹個Windows路徑字符串",

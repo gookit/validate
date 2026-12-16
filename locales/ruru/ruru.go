@@ -121,6 +121,7 @@ var Data = map[string]string{
 	"uuid3":          "{field} должно быть UUID3 строкой",
 	"uuid4":          "{field} должно быть UUID4 строкой",
 	"uuid5":          "{field} должно быть UUID5 строкой",
+	"uuid7":          "{field} должно быть UUID версии 7",
 	"filePath":       "{field} должно быть существующим путем к файлу",
 	"unixPath":       "{field} должно быть строкой пути unix",
 	"winPath":        "{field} должно быть строкой пути Windows",
