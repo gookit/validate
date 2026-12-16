@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New `uuid7` / `isUUID7` rule (and `IsUUID7`): checks a version 7 UUID as defined by RFC 9562 — the
+  version nibble is 7, the variant nibble is `8`-`b`, hex digits are accepted in upper or lower case,
+  and it works as a struct tag or a `StringRule`. Messages are in English, Simplified and Traditional
+  Chinese and Russian (see #379).
 - `required_unless` treats a pointer to an empty value as empty now, like `required_if` does since
   v2.0.4: a `*string` pointing at `""` (or a nil pointer) satisfied `required_unless:mode,guest` even
   when the dependency was not matched. The other `required*` rules (`required`, `required_with`,
