@@ -365,6 +365,8 @@ func (v *Validation) RequiredUnless(sourceField string, val any, kvs ...string) 
 // if any of the other specified fields are present.
 //
 //   - fields format: [field1, field2 ...]
+//   - a pointer value is read through, like requiredIf: a nil pointer and a
+//     pointer to the empty value are empty, a pointer to a value is present.
 func (v *Validation) RequiredWith(sourceField string, val any, fields ...string) bool {
 	if len(fields) == 0 {
 		return false
@@ -372,7 +374,7 @@ func (v *Validation) RequiredWith(sourceField string, val any, fields ...string)
 
 	for _, field := range fields {
 		if _, has, zero := v.tryGet(field); has && !zero {
-			return !IsEmpty(val) || v.isIgnoreableZeroNumeric(sourceField)
+			return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 		}
 	}
 
@@ -381,6 +383,7 @@ func (v *Validation) RequiredWith(sourceField string, val any, fields ...string)
 }
 
 // RequiredWithAll field under validation must be present and not empty only if all the other specified fields are present.
+// A pointer value is read through, as in RequiredWith.
 func (v *Validation) RequiredWithAll(sourceField string, val any, fields ...string) bool {
 	if len(fields) == 0 {
 		return false
@@ -394,10 +397,11 @@ func (v *Validation) RequiredWithAll(sourceField string, val any, fields ...stri
 	}
 
 	// all fields exist
-	return !IsEmpty(val) || v.isIgnoreableZeroNumeric(sourceField)
+	return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 }
 
 // RequiredWithout field under validation must be present and not empty only when any of the other specified fields are not present.
+// A pointer value is read through, as in RequiredWith.
 func (v *Validation) RequiredWithout(sourceField string, val any, fields ...string) bool {
 	if len(fields) == 0 {
 		return false
@@ -405,7 +409,7 @@ func (v *Validation) RequiredWithout(sourceField string, val any, fields ...stri
 
 	for _, field := range fields {
 		if _, has, zero := v.tryGet(field); !has || zero {
-			return !IsEmpty(val) || v.isIgnoreableZeroNumeric(sourceField)
+			return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 		}
 	}
 
@@ -414,6 +418,7 @@ func (v *Validation) RequiredWithout(sourceField string, val any, fields ...stri
 }
 
 // RequiredWithoutAll field under validation must be present and not empty only when any of the other specified fields are not present.
+// A pointer value is read through, as in RequiredWith.
 func (v *Validation) RequiredWithoutAll(sourceField string, val any, fields ...string) bool {
 	if len(fields) == 0 {
 		return false
@@ -427,7 +432,7 @@ func (v *Validation) RequiredWithoutAll(sourceField string, val any, fields ...s
 	}
 
 	// all fields not exists, required
-	return !IsEmpty(val) || v.isIgnoreableZeroNumeric(sourceField)
+	return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 }
 
 // EqField value should EQ the dst field value

@@ -6,11 +6,15 @@
   version nibble is 7, the variant nibble is `8`-`b`, hex digits are accepted in upper or lower case,
   and it works as a struct tag or a `StringRule`. Messages are in English, Simplified and Traditional
   Chinese and Russian (see #379).
+- `required_with`, `required_with_all`, `required_without` and `required_without_all` read a pointer
+  value through now, like `required_if` and `required_unless`: a `*string` pointing at `""` (or a
+  `*int` at `0`, a `*bool` at `false`) counted as present while the rule was in effect, so
+  `Map{"name": &"", "other": "x"}` with `required_with:other` passed. The plain `required` rule keeps
+  its non-nil-pointer-is-present behaviour, which is what #143 (`*int` 0) and #217 (`*bool` false)
+  expect (see #382).
 - `required_unless` treats a pointer to an empty value as empty now, like `required_if` does since
   v2.0.4: a `*string` pointing at `""` (or a nil pointer) satisfied `required_unless:mode,guest` even
-  when the dependency was not matched. The other `required*` rules (`required`, `required_with`,
-  `required_with_all`, `required_without`, `required_without_all`) still look at the pointer itself
-  (see #378).
+  when the dependency was not matched (see #378).
 - `gt`, `gte`/`min`, `lt`, `lte`/`max` and `between` compare an integer field against an argument
   with a fraction as a number now: the argument went through `mathutil.ToInt64`, which rounds a
   numeric string (`"1.5"` -> 2) and truncates a float (`1.5` -> 1), so `max:2.5` accepted 3,
