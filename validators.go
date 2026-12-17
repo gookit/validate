@@ -328,8 +328,8 @@ func (v *Validation) RequiredIf(sourceField string, val any, kvs ...string) bool
 // requiredIfValIsPresent reports whether the source-field value
 // satisfies a required-style check. A nil pointer counts as absent and
 // a pointer to a zero value (e.g. *string("")) is treated the same as
-// the zero value itself, so requiredIf does not silently pass for
-// pointer-typed empty values.
+// the zero value itself, so requiredIf, requiredUnless and the
+// requiredWith* rules do not silently pass for pointer-typed empty values.
 func requiredIfValIsPresent(val any) bool {
 	if val == nil {
 		return false
