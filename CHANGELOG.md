@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `isFullURL` / `IsFullURL` reject an out-of-range IPv4 octet and a port above 65535 now: the
+  exported `FullURL` pattern matched any 1-3 digits per octet and 1-5 digits for the port, so
+  `http://999.999.999.999/`, `http://256.1.1.1/` and `http://a.com:65536/` passed. Octets use the
+  standard 0-255 alternation now (no leading zeros), and `IsFullURL` parses the port from the
+  authority and rejects values above 65535; `:08080` stays valid (see #384).
+- `enum` / `not_in` (and `Enum`/`NotIn`) keep unsigned values above `MaxInt64` unsigned now: they
+  were converted to `int64`, so `Enum(^uint64(0), []int64{-1})` returned true (the field wrapped to
+  -1) and `^uint64(0)` did not match itself in a `uint64` list. Decimal string choices are parsed
+  exactly before falling back to float, and a malformed choice makes the whole list not match, as
+  before (see #385).
 - `isISBN13` / `IsISBN13` require an ISBN prefix now: `978` followed by a digit, or `979` followed by
   `1`-`9`. Any 13 digits with a matching check digit passed before, including a GTIN-13
   (`4006381333931`) and an ISMN in the `979-0` range reserved for ISMNs (`9790000000001`). Valid
