@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `isISBN13` / `IsISBN13` require an ISBN prefix now: `978` followed by a digit, or `979` followed by
+  `1`-`9`. Any 13 digits with a matching check digit passed before, including a GTIN-13
+  (`4006381333931`) and an ISMN in the `979-0` range reserved for ISMNs (`9790000000001`). Valid
+  ISBN-13s beginning with 978 and 979 still pass (see #381).
 - `gtField`, `gteField`, `ltField` and `lteField` read a pointer dependency field through now:
   `gt`/`lt` only dereferenced the value under validation, so a `*int` field on the other side never
   compared as a number and `b: 2` with `gt_field:a` failed when `a` was a `*int` at 1. A nil pointer
