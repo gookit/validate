@@ -1,19 +1,20 @@
 package validators
 
 import (
+	"errors"
 	"math"
 	"reflect"
+	"strconv"
+	"strings"
 
 	"github.com/gookit/goutil/arrutil"
+	"github.com/gookit/goutil/mathutil"
 
 	"github.com/gookit/validate/v2/internal/fieldval"
 	"github.com/gookit/validate/v2/internal/reflectx"
 )
 
 // Enum value(int(X),string) should be in the given enum(strings, ints, uints). RV 版。
-//
-// 逐行对照原 Enum:复用载体缓存 RV() 经 ConvToBasicTypeRV 取基础值;字符串走 []string
-// 包含判定,其余按 int64 走 ToInt64s/Int64sHas。
 //
 // A slice or array value (eg. a multi-select field) is in the enum when every
 // element is in it, so `in:go,php` accepts ["go","php"] and rejects ["go","java"].
@@ -106,10 +107,13 @@ func eachBasicValue(fl *fieldval.FieldValue, fn func(v any) bool) bool {
 }
 
 // convEnumValue converts a field value (or one of its elements) to the basic type the enum
-// rules compare against: a string or an int64. A float holding an integral value is
+// rules compare against: a string, int64 or uint64. A float holding an integral value is
 // converted as well, because a JSON number decodes into a float64: `in:1,2` accepts [1]
 // but rejects [1.5]. Any other value cannot be compared and reports the conversion error.
 func convEnumValue(rv reflect.Value) (any, error) {
+	if n := reflect.Indirect(rv); n.CanUint() && n.Kind() != reflect.Uintptr {
+		return enumUnsigned(n.Uint()), nil
+	}
 	if v, err := reflectx.ConvToBasicTypeRV(rv); err == nil {
 		return v, nil
 	}
@@ -128,7 +132,7 @@ func convEnumValue(rv reflect.Value) (any, error) {
 // maxInt64AsFloat is 2^63, the first float64 value that no longer fits in an int64.
 const maxInt64AsFloat = float64(1 << 63)
 
-// enumHas reports whether the basic value (string or int64) is in the given enum.
+// enumHas reports whether the basic value is in the given enum.
 func enumHas(enum any, v any) bool {
 	// if is string value
 	if strVal, ok := v.(string); ok {
@@ -138,13 +142,45 @@ func enumHas(enum any, v any) bool {
 		return false
 	}
 
-	// as int64 value
-	intVal, ok := v.(int64)
-	if !ok {
+	choices := reflect.ValueOf(enum)
+	if choices.Kind() != reflect.Slice && choices.Kind() != reflect.Array {
 		return false
 	}
-	if int64s, err := arrutil.ToInt64s(enum); err == nil {
-		return arrutil.Int64sHas(int64s, intVal)
+	// A malformed choice invalidates the list even after a match.
+	found := false
+	for i := 0; i < choices.Len(); i++ {
+		n, err := enumNumber(choices.Index(i).Interface())
+		if err != nil {
+			return false
+		}
+		found = found || n == v
 	}
-	return false
+	return found
+}
+
+// Keep integers above MaxInt64 unsigned on both sides of the comparison.
+func enumUnsigned(u uint64) any {
+	if u > math.MaxInt64 {
+		return u
+	}
+	return int64(u)
+}
+
+func enumNumber(choice any) (any, error) {
+	rv := reflect.ValueOf(choice)
+	if rv.CanUint() && rv.Kind() != reflect.Uintptr {
+		return enumUnsigned(rv.Uint()), nil
+	}
+	if s, ok := choice.(string); ok {
+		// Parse decimal rules exactly before mathutil falls back to float64.
+		s = strings.TrimSpace(s)
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err == nil {
+			return n, nil
+		}
+		if errors.Is(err, strconv.ErrRange) {
+			return strconv.ParseUint(strings.TrimPrefix(s, "+"), 10, 64)
+		}
+	}
+	return mathutil.Int64(choice)
 }
