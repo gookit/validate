@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `gtField`, `gteField`, `ltField` and `lteField` read a pointer dependency field through now:
+  `gt`/`lt` only dereferenced the value under validation, so a `*int` field on the other side never
+  compared as a number and `b: 2` with `gt_field:a` failed when `a` was a `*int` at 1. A nil pointer
+  dependency fails the rule, like a missing field; `gt_field` used to pass against one. `eqField` and
+  `neField` already read both sides through.
 - New `uuid7` / `isUUID7` rule (and `IsUUID7`): checks a version 7 UUID as defined by RFC 9562 — the
   version nibble is 7, the variant nibble is `8`-`b`, hex digits are accepted in upper or lower case,
   and it works as a struct tag or a `StringRule`. Messages are in English, Simplified and Traditional

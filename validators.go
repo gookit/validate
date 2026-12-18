@@ -456,14 +456,28 @@ func (v *Validation) NeField(val any, dstField string) bool {
 	return !IsEqual(val, dstVal)
 }
 
+// compareFieldValue returns the value of dstField for the gtField family. A
+// pointer is read through, so a *int field is compared by the int it points at:
+// Gt and friends only dereference their first argument. A missing field or a nil
+// pointer reports false, as there is nothing to compare against.
+func (v *Validation) compareFieldValue(dstField string) (any, bool) {
+	dstVal, has := v.Get(dstField)
+	if !has {
+		return nil, false
+	}
+
+	dstVal = reflectx.IndirectValue(dstVal)
+	return dstVal, dstVal != nil
+}
+
 // GtField value should GT the dst field value
 //
 // It compares through the same path as the gt rule (see Gt), so an int field and a
 // float field holding a fraction are compared as floats, not with the fraction cut.
+// A pointer dst field is compared by the value it points at.
 func (v *Validation) GtField(val any, dstField string) bool {
-	// get dst field value.
-	dstVal, has := v.Get(dstField)
-	if !has {
+	dstVal, ok := v.compareFieldValue(dstField)
+	if !ok {
 		return false
 	}
 
@@ -472,8 +486,8 @@ func (v *Validation) GtField(val any, dstField string) bool {
 
 // GteField value should GTE the dst field value
 func (v *Validation) GteField(val any, dstField string) bool {
-	dstVal, has := v.Get(dstField)
-	if !has {
+	dstVal, ok := v.compareFieldValue(dstField)
+	if !ok {
 		return false
 	}
 
@@ -482,9 +496,8 @@ func (v *Validation) GteField(val any, dstField string) bool {
 
 // LtField value should LT the dst field value
 func (v *Validation) LtField(val any, dstField string) bool {
-	// get dst field value.
-	dstVal, has := v.Get(dstField)
-	if !has {
+	dstVal, ok := v.compareFieldValue(dstField)
+	if !ok {
 		return false
 	}
 
@@ -493,9 +506,8 @@ func (v *Validation) LtField(val any, dstField string) bool {
 
 // LteField value should LTE the dst field value(for int, string)
 func (v *Validation) LteField(val any, dstField string) bool {
-	// get dst field value.
-	dstVal, has := v.Get(dstField)
-	if !has {
+	dstVal, ok := v.compareFieldValue(dstField)
+	if !ok {
 		return false
 	}
 
