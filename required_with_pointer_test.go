@@ -12,6 +12,7 @@ import (
 // to a value is present.
 func TestRequiredWithPointerValues(t *testing.T) {
 	empty, nonEmpty := "", "x"
+	zero, off := 0, false
 
 	// each entry makes the rule apply: the other fields are present (with) or
 	// absent (without) as the rule needs.
@@ -41,6 +42,8 @@ func TestRequiredWithPointerValues(t *testing.T) {
 			check("pointer to empty", &empty, false)
 			check("nil pointer", (*string)(nil), false)
 			check("pointer to value", &nonEmpty, true)
+			check("pointer to zero int", &zero, false)
+			check("pointer to false", &off, false)
 			check("empty plain", "", false)
 			check("plain value", "x", true)
 		})
