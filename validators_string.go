@@ -144,7 +144,8 @@ func IsISBN10(s string) bool {
 	return sum%11 == 0
 }
 
-// IsISBN13 string. The last digit is the check digit.
+// IsISBN13 checks the prefix and check digit of a 13-digit ISBN.
+// The prefix 979-0 is reserved for ISMNs.
 func IsISBN13(s string) bool {
 	if s == "" || !rxISBN13.MatchString(s) {
 		return false

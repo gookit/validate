@@ -549,7 +549,11 @@ func TestStringCheck_ISBN(t *testing.T) {
 	// IsISBN13
 	is.True(IsISBN13("9780596528317"))
 	is.True(IsISBN13("9780306406157"))
+	is.True(IsISBN13("9791090636071"))
 	is.False(IsISBN13(""))
+	// Valid check digits alone do not make a GTIN or an ISMN an ISBN.
+	is.False(IsISBN13("4006381333931"))
+	is.False(IsISBN13("9790000000001"))
 	// wrong check digit
 	is.False(IsISBN13("9780596528318"))
 }
