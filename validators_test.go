@@ -611,6 +611,9 @@ func TestIsFullURL(t *testing.T) {
 		"https://www.google.com/test_me",
 		"https://www.google.com/test%",
 		"http://www.google.com/test?a=2%25a&b=c",
+		"http://192.168.0.1/path",
+		"http://255.255.255.255:65535/x",
+		"http://a.com:08080/x",
 	}
 	for _, str := range okTests {
 		is.True(IsFullURL(str), str)
@@ -624,6 +627,11 @@ func TestIsFullURL(t *testing.T) {
 		"www.a.com?a=1",
 		"/users/profile/1",
 		"www.google.com/test%",
+		"http://999.999.999.999/",
+		"http://256.1.1.1/",
+		"http://1.2.3.256/",
+		"http://a.com:65536/",
+		"http://a.com:99999/x",
 	}
 	for _, str := range failTests {
 		is.False(IsFullURL(str))

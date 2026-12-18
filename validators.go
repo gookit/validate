@@ -36,7 +36,7 @@ const (
 	// the over-permissive cases of the old `[\w./#=?&-_%]+` blob (#138): a missing
 	// TLD ("https://www"), invalid host chars ("https://not%23"), or an underscore
 	// in the host ("https://www.googl_?e.com/...").
-	FullURL      = `^(?:ftp|tcp|udp|wss?|https?)://(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}|(?:\d{1,3}\.){3}\d{1,3})(?::\d{1,5})?(?:[/?#]\S*)?$`
+	FullURL      = `^(?:ftp|tcp|udp|wss?|https?)://(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}|(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d))(?::\d{1,5})?(?:[/?#]\S*)?$`
 	URLSchema    = `((ftp|tcp|udp|wss?|https?):\/\/)`
 	URLUsername  = `(\S+(:\S*)?@)`
 	URLPath      = `((\/|\?|#)[^\s]*)`

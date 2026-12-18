@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -55,7 +56,26 @@ func IsDNSName(s string) bool { return s != "" && rxDNSName.MatchString(s) }
 func HasURLSchema(s string) bool { return s != "" && rxURLSchema.MatchString(s) }
 
 // IsFullURL string.
-func IsFullURL(s string) bool { return s != "" && rxFullURL.MatchString(s) }
+func IsFullURL(s string) bool {
+	if s == "" || !rxFullURL.MatchString(s) {
+		return false
+	}
+
+	// The pattern bounds the port to five digits but not its value, so
+	// ":99999" and ":65536" would pass; reject ports above 65535.
+	authority := s[strings.Index(s, "://")+3:]
+	if i := strings.IndexAny(authority, "/?#"); i >= 0 {
+		authority = authority[:i]
+	}
+	if i := strings.LastIndex(authority, ":"); i >= 0 {
+		port, err := strconv.Atoi(authority[i+1:])
+		if err != nil || port > 65535 {
+			return false
+		}
+	}
+
+	return true
+}
 
 // IsURL string. This is a loose URI-reference check (relative refs, paths and
 // bare hosts are accepted); for a strict absolute URL use IsFullURL.
