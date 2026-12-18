@@ -51,3 +51,32 @@ func TestEnumSliceValue(t *testing.T) {
 }
 
 func ptrOf(s string) *string { return &s }
+
+func TestEnumUnsignedRange(t *testing.T) {
+	const max = ^uint64(0)
+	type id uint64
+	bigID := id(max)
+	tests := []struct {
+		name    string
+		value   any
+		choices any
+		want    bool
+	}{
+		{"max is not negative", max, []int64{-1}, false},
+		{"negative is not max", int64(-1), []uint64{max}, false},
+		{"first unsigned-only value", uint64(1) << 63, []int64{-1 << 63}, false},
+		{"signed limit", uint64(1)<<63 - 1, []int64{1<<63 - 1}, true},
+		{"mixed choices", max, []any{int64(-1), bigID}, true},
+		{"decimal rule", &bigID, []string{"18446744073709551615"}, true},
+		{"unsigned slice", []uint64{max, 1}, []uint64{1, max}, true},
+		{"mixed range", 1, []string{"18446744073709551615", "1"}, true},
+		{"invalid choice", 1, []string{"1", "18446744073709551616"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fl := fieldval.New("id", tt.value)
+			assert.Eq(t, tt.want, Enum(fl, tt.choices))
+			assert.Eq(t, !tt.want, NotIn(fl, tt.choices))
+		})
+	}
+}
