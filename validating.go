@@ -874,13 +874,14 @@ func callValidator(v *Validation, fm *funcMeta, field string, val any, args []an
 		if c == nil {
 			c = fieldval.New(field, val)
 		}
-		ok = Contains(c.RealV().Interface(), args[0])
+		ok = containsRuleArg(c.RealV().Interface(), args[0])
 	case "notContains":
 		c := vfv
 		if c == nil {
 			c = fieldval.New(field, val)
 		}
-		ok = NotContains(c.RealV().Interface(), args[0])
+		sv := c.RealV().Interface()
+		ok = NotContains(sv, args[0]) && !containsRuleArg(sv, args[0])
 	// --- single-arg string validators: T2 移入 switch,免反射 fv.Call ---
 	// 统一用 fieldStr(vfv,val) 安全取字符串(命名字符串类型/可转换值都不 panic;有载体时
 	// 复用其缓存 RV),取不到字符串时 ok 保持 false,行为与反射路径一致。
