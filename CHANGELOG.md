@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `contains` / `not_contains` compare the rule argument as the list element (or map key) type now,
+  like `eq`/`ne` do: the argument was always a string, so `contains:2` never matched `[]int{1, 2}`
+  or a JSON array `[]any{float64(1)}`, and `not_contains:2` always passed. The exported `Contains`
+  and `NotContains` functions are unchanged (see #386).
 - `isFullURL` / `IsFullURL` reject an out-of-range IPv4 octet and a port above 65535 now: the
   exported `FullURL` pattern matched any 1-3 digits per octet and 1-5 digits for the port, so
   `http://999.999.999.999/`, `http://256.1.1.1/` and `http://a.com:65536/` passed. Octets use the
