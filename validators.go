@@ -87,8 +87,6 @@ var (
 	rxWinPath  = regexp.MustCompile(WinPath)
 	rxUnixPath = regexp.MustCompile(UnixPath)
 	// --
-	rxHasLowerCase = regexp.MustCompile(".*[[:lower:]]")
-	rxHasUpperCase = regexp.MustCompile(".*[[:upper:]]")
 )
 
 /*************************************************************

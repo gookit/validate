@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `HasLowerCase` and `HasUpperCase` recognize letters beyond ASCII now: they matched `[[:lower:]]` /
+  `[[:upper:]]`, which Go's regexp reads as ASCII only, so `HasLowerCase("é")` and
+  `HasUpperCase("ÉCOLE")` were false, as was any Greek or Cyrillic text. They use
+  `unicode.IsLower` / `unicode.IsUpper` now, like `HasWhitespace` uses `unicode.IsSpace` since #374.
+  A letter with no case, such as Chinese text, is neither.
 - `contains` / `not_contains` compare the rule argument as the list element (or map key) type now,
   like `eq`/`ne` do: the argument was always a string, so `contains:2` never matched `[]int{1, 2}`
   or a JSON array `[]any{float64(1)}`, and `not_contains:2` always passed. The exported `Contains`
