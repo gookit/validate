@@ -125,6 +125,34 @@ func eqRuleArg(val, arg any) any {
 	return want
 }
 
+// containsRuleArg reports whether a list has an element, or a map a key, equal to the
+// argument of the contains/not_contains rules. A string argument (eg. "2" of
+// "contains:2") is converted to the kind of each element first, as in eqRuleArg.
+func containsRuleArg(list, arg any) bool {
+	if Contains(list, arg) {
+		return true
+	}
+
+	rv := reflect.ValueOf(list)
+	switch rv.Kind() {
+	case reflect.Slice, reflect.Array:
+		for i := 0; i < rv.Len(); i++ {
+			item := rv.Index(i).Interface()
+			if IsEqual(item, eqRuleArg(item, arg)) {
+				return true
+			}
+		}
+	case reflect.Map:
+		for _, key := range rv.MapKeys() {
+			k := key.Interface()
+			if IsEqual(k, eqRuleArg(k, arg)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // IntEqual check
 func IntEqual(val any, wantVal int64) bool {
 	// intVal, isInt := IntVal(val)
