@@ -319,17 +319,14 @@ func IsJSON(s string) bool {
 	return Unmarshal([]byte(s), &js) == nil
 }
 
-// HasLowerCase check string has lower case
+// HasLowerCase reports whether s contains any Unicode lower case letter.
 func HasLowerCase(s string) bool {
-	if s == "" {
-		return false
-	}
-	return rxHasLowerCase.MatchString(s)
+	return strings.ContainsFunc(s, unicode.IsLower)
 }
 
-// HasUpperCase check string has upper case
+// HasUpperCase reports whether s contains any Unicode upper case letter.
 func HasUpperCase(s string) bool {
-	return s != "" && rxHasUpperCase.MatchString(s)
+	return strings.ContainsFunc(s, unicode.IsUpper)
 }
 
 // StartsWith check string is starts with sub-string
