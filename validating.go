@@ -619,6 +619,11 @@ func convValAsFuncValArgType(valArgKind, valKind reflect.Kind, val any) (any, bo
 
 		val = reflect.ValueOf(val).Elem().Interface()
 		valKind = reflect.TypeOf(val).Kind()
+
+		// the pointed-to value already has the wanted kind, eg. a *Slug of `type Slug string`
+		if valKind == valArgKind {
+			return val, true
+		}
 	}
 
 	// manual converted
@@ -1171,6 +1176,13 @@ func callValidatorValue(v *Validation, fm *funcMeta, field string, val any, args
 		if rftVal.Kind() == reflect.Ptr && !rftVal.IsNil() {
 			rftVal = rftVal.Elem()
 		}
+	}
+
+	// a defined type (eg. `type Slug string`) has the kind of the func argument, but it is not
+	// assignable to it: fv.Call() will panic. Convert it to the argument type first.
+	argTyp := fv.Type().In(addNum - 1)
+	if valTyp := rftVal.Type(); valTyp.Kind() == argTyp.Kind() && !valTyp.AssignableTo(argTyp) && valTyp.ConvertibleTo(argTyp) {
+		rftVal = rftVal.Convert(argTyp)
 	}
 
 	// if addNum == 1, means the first arg is val
