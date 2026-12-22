@@ -141,8 +141,21 @@ func IsActiveURL(s string) bool {
 // IsDataURI string.
 //
 // data:[<mime type>] ( [;charset=<charset>] ) [;base64],码内容
-// eg. "data:image/gif;base64,R0lGODlhA..."
-func IsDataURI(s string) bool { return s != "" && rxDataURI.MatchString(s) }
+// eg. "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+//
+// The data after ";base64," must be valid base64, as checked by IsBase64.
+func IsDataURI(s string) bool {
+	if s == "" || !rxDataURI.MatchString(s) {
+		return false
+	}
+
+	// the pattern matched, so the marker is there; take the last one like the
+	// greedy pattern does
+	payload := s[strings.LastIndex(s, dataURIBase64Mark)+len(dataURIBase64Mark):]
+	return IsBase64(payload)
+}
+
+const dataURIBase64Mark = ";base64,"
 
 // IsMultiByte string.
 func IsMultiByte(s string) bool { return s != "" && rxMultiByte.MatchString(s) }
