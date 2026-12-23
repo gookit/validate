@@ -591,7 +591,7 @@ func TestURLString(t *testing.T) {
 	is.False(IsURL(""))
 
 	// IsDataURI
-	is.True(IsDataURI("data:image/gif;base64,AB...CD..."))
+	is.True(IsDataURI("data:image/gif;base64,R0lGODlhAQABAAAAACw="))
 	is.False(IsDataURI(""))
 }
 

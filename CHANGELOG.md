@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `isDataURI` (`data_uri`, `dataURI`) and `IsDataURI` check the data after `;base64,` as base64 now,
+  the same way `isBase64` does: only the shape of the URI was matched, so `data:image/png;base64,!!!`
+  passed. A payload with characters outside the base64 alphabet, whitespace or missing `=` padding is
+  rejected. A data URI without `;base64,` is still rejected, as before.
 - `HasLowerCase` and `HasUpperCase` recognize letters beyond ASCII now: they matched `[[:lower:]]` /
   `[[:upper:]]`, which Go's regexp reads as ASCII only, so `HasLowerCase("é")` and
   `HasUpperCase("ÉCOLE")` were false, as was any Greek or Cyrillic text. They use
