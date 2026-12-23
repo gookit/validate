@@ -6,6 +6,12 @@
   the same way `isBase64` does: only the shape of the URI was matched, so `data:image/png;base64,!!!`
   passed. A payload with characters outside the base64 alphabet, whitespace or missing `=` padding is
   rejected. A data URI without `;base64,` is still rejected, as before.
+- Rules that call their validator function by reflection no longer panic for a field of a defined
+  type (`type Slug string`): the value had the argument's kind but was not assignable to it, so
+  `reflect.Call` panicked for `startsWith`, `endsWith`, `stringContains`, the date rules,
+  `intString`, the path rules, `rule_one_of` and custom validators. The value is converted to the
+  argument type first now, and a pointer to a defined string type is accepted by string rules like
+  `email` and `regex` instead of failing with `cannot convert ptr to arg#1(string)` (see #389).
 - `HasLowerCase` and `HasUpperCase` recognize letters beyond ASCII now: they matched `[[:lower:]]` /
   `[[:upper:]]`, which Go's regexp reads as ASCII only, so `HasLowerCase("é")` and
   `HasUpperCase("ÉCOLE")` were false, as was any Greek or Cyrillic text. They use
