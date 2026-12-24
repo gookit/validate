@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- The message of a validator is found under all of its names now: `gt_date` / `afterDate`,
+  `between`, `isEmail`, `cidr`, `data_uri`, `filepath` and other aliases fell back to the generic
+  "did not pass validation" message although a specific one exists under another name of the same
+  validator (eg. `gtDate`). Before falling back, the translator also looks up the name the message
+  is listed under; custom messages and direct matches are still checked first (see #396).
+- `required_if` and `required_unless` now match bool and float fields: `required_unless:Pickup,true`
+  kept the field required when `Pickup` was true, and `required_if:mode,1.5,2.5` did not require
+  the field when `mode` was 1.5 with more than one value. Bool and float values are compared with
+  each argument the way `eq` does; strings and integers still use `Enum` (see #395).
+- A `uint64` above `MaxInt64` failed every compare rule (`min`, `gt`, `gte`, `between`, `lt`,
+  `lte` and the `gtField` family) and a bound above `MaxInt64` rejected small values too, because
+  the values were compared as `int64`. Integer fields and bounds above `MaxInt64` are compared
+  exactly through `big.Float` now, without going through `int64` (see #394).
+- `HasURLSchema` was not anchored, so any string that contains a URL schema passed:
+  `/login?next=http://a.com` and `xhttp://a.com` returned true. The compiled pattern matches at
+  the start of the string now; the exported `URLSchema` constant is unchanged (see #393).
+- `StringRule`, struct tags and `Val()` split a rule at every colon and used only the second part,
+  so arguments containing a colon were cut without error: `regexp:^\d{2}:\d{2}$` checked only
+  `^\d{2}`, `startsWith:http://a.com` only `http`, `gtDate:2020-01-01 10:20:20` only
+  `2020-01-01 10`, and `default:12:30` became `12`. Only the first colon separates the name from
+  the arguments now, with spaces around both parts trimmed. Arguments that were cut before apply
+  in full, so some rules reject values that passed by accident (see #392).
+- `Enum`/`NotIn` rejected a defined string value when the choices were a named slice or an array
+  (`type Language string; choices := []Language{"go", "php"}`): only exact `[]string` choices
+  were compared. String elements in other typed slices and arrays are compared now, without
+  converting numbers to text (see #391).
+- `RuneLength` (and `StringLength`, the `rune_len` rule) rejected a defined string type
+  (`type Label string`): only a plain `string` passed the type assertion. The underlying string
+  is read for kinds of string now; numbers and nil stay invalid (see #390).
 - `isDataURI` (`data_uri`, `dataURI`) and `IsDataURI` check the data after `;base64,` as base64 now,
   the same way `isBase64` does: only the shape of the URI was matched, so `data:image/png;base64,!!!`
   passed. A payload with characters outside the base64 alphabet, whitespace or missing `=` padding is
