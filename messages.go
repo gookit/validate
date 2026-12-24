@@ -279,6 +279,18 @@ var builtinMessages = map[string]string{
 	"isbn13":         "{field} value should be a isbn13 string",
 }
 
+// aliasMessageNames maps the name of a validator to the alias that its message is
+// listed under in builtinMessages. The locales use the same names.
+var aliasMessageNames = func() map[string]string {
+	names := make(map[string]string)
+	for alias := range builtinMessages {
+		if name, ok := validatorAliases[alias]; ok && builtinMessages[name] == "" {
+			names[name] = alias
+		}
+	}
+	return names
+}()
+
 // AddGlobalMessages add global builtin messages
 func AddGlobalMessages(mp map[string]string) {
 	globalConfigMu.Lock()
@@ -490,6 +502,14 @@ func (t *Translator) Message(validator, field string, args ...any) (msg string) 
 		// try check "validator" is an alias name
 		if rName, has := validatorAliases[validator]; has {
 			errMsg = t.findMessage(rName, field, argLen)
+		}
+
+		// the message can be listed under another name of the same validator,
+		// eg. "gtDate" for "afterDate" and "gt_date"
+		if errMsg == "" {
+			if name, has := aliasMessageNames[ValidatorName(validator)]; has {
+				errMsg = t.findMessage(name, field, argLen)
+			}
 		}
 
 		// not found, fallback - use default error message
