@@ -43,6 +43,10 @@ var (
 	uint16Type = reflect.TypeOf(uint16(0))
 	uint32Type = reflect.TypeOf(uint32(0))
 	uint64Type = reflect.TypeOf(uint64(0))
+
+	// mathutil converts a type with one of these by calling the method
+	int64ableType   = reflect.TypeOf((*comdef.Int64able)(nil)).Elem()
+	float64ableType = reflect.TypeOf((*comdef.Float64able)(nil)).Elem()
 )
 
 // compareAny is the exact pre-refactor behavior of valueCompare's non-pointer
@@ -63,9 +67,18 @@ func compareAny(srcVal, dstVal any, op string) bool {
 // valueCompare reuses fl's cached RV() to avoid the second reflect.ValueOf done
 // inside reflectx.ValueCompare's IndirectValue. The pointer-deref / string
 // branch / numeric branch semantics are kept byte-for-byte identical to
-// reflectx.ValueCompare, except for an integer value with a fractional bound.
+// reflectx.ValueCompare, except for an integer value with a fractional bound and
+// for a value of a defined type, which is compared as its underlying type.
 func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	rv := fl.RV()
+	if mayBeDefined(rv.Type()) {
+		rv = underlyingRV(rv)
+	}
+	switch dstVal.(type) {
+	case nil, string, int, int64, float64: // the common bounds, skip the reflection
+	default:
+		dstVal = underlyingBound(dstVal)
+	}
 
 	if isLargeUint(rv) || isLargeBound(dstVal) {
 		if n, ok := compareLarge(rv, dstVal); ok {
@@ -100,6 +113,80 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	// non-pointer: stay box-free for the provably-equivalent concrete forms,
 	// otherwise fall back to compareAny (boxing, exact behavior).
 	return compareRV(rv, dstVal, op)
+}
+
+// mayBeDefined reports whether typ can be a defined type (eg. type Age int), or a
+// pointer to one. It is a cheap reject for the predeclared types of the hot path.
+func mayBeDefined(typ reflect.Type) bool {
+	switch typ {
+	case stringType, intType, int64Type, float64Type:
+		return false
+	}
+	return true
+}
+
+// underlyingRV converts a number or string of a defined type (eg. type Age int),
+// or a non-nil pointer to one, to its predeclared type: mathutil and strutil only
+// know the predeclared ones. Any other value is returned as is, and so is a type
+// that has its own conversion for mathutil, eg. json.Number.
+func underlyingRV(rv reflect.Value) reflect.Value {
+	ev := rv
+	if rv.Kind() == reflect.Ptr {
+		ev = rv.Elem()
+	}
+
+	typ := predeclaredType(ev.Kind())
+	if typ == nil || ev.Type() == typ {
+		return rv
+	}
+	if ev.Type().Implements(int64ableType) || ev.Type().Implements(float64ableType) {
+		return rv
+	}
+	return ev.Convert(typ)
+}
+
+// underlyingBound is underlyingRV for the bound of a rule: it has a defined type
+// when it is the value of another field, eg. in "gtField:Min".
+func underlyingBound(dstVal any) any {
+	rv := reflect.ValueOf(dstVal)
+	if rv.Kind() == reflect.Ptr {
+		return dstVal
+	}
+	return underlyingRV(rv).Interface()
+}
+
+// predeclaredType returns the predeclared type of a number or string kind, nil for
+// any other kind.
+func predeclaredType(k reflect.Kind) reflect.Type {
+	switch k {
+	case reflect.String:
+		return stringType
+	case reflect.Float64:
+		return float64Type
+	case reflect.Float32:
+		return float32Type
+	case reflect.Int:
+		return intType
+	case reflect.Int8:
+		return int8Type
+	case reflect.Int16:
+		return int16Type
+	case reflect.Int32:
+		return int32Type
+	case reflect.Int64:
+		return int64Type
+	case reflect.Uint:
+		return uintType
+	case reflect.Uint8:
+		return uint8Type
+	case reflect.Uint16:
+		return uint16Type
+	case reflect.Uint32:
+		return uint32Type
+	case reflect.Uint64:
+		return uint64Type
+	}
+	return nil
 }
 
 // isLargeUint reports whether rv is, or points to, an unsigned integer above
