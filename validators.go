@@ -3,6 +3,7 @@ package validate
 import (
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/gookit/goutil/reflects"
@@ -314,13 +315,26 @@ func (v *Validation) RequiredIf(sourceField string, val any, kvs ...string) bool
 			if err == nil && IsEqual(dstVal, wantVal) {
 				return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 			}
-		} else if Enum(dstVal, args) {
+		} else if matchAnyRuleArg(dstVal, args) {
 			return requiredIfValIsPresent(val) || v.isIgnoreableZeroNumeric(sourceField)
 		}
 	}
 
 	// default as True, skip check
 	return true
+}
+
+// matchAnyRuleArg reports whether val equals one of the string arguments of
+// requiredIf or requiredUnless. Enum only compares strings and integral numbers,
+// so a bool or a float is compared with each argument like the eq rule does.
+func matchAnyRuleArg(val any, args []string) bool {
+	switch reflectx.RemoveValuePtr(reflect.ValueOf(val)).Kind() {
+	case reflect.Bool, reflect.Float32, reflect.Float64:
+		return slices.ContainsFunc(args, func(arg string) bool {
+			return IsEqual(val, eqRuleArg(val, arg))
+		})
+	}
+	return Enum(val, args)
 }
 
 // requiredIfValIsPresent reports whether the source-field value
@@ -352,7 +366,7 @@ func (v *Validation) RequiredUnless(sourceField string, val any, kvs ...string) 
 	}
 
 	dstField, values := kvs[0], kvs[1:]
-	if dstVal, has, _ := v.tryGet(dstField); has && Enum(dstVal, values) {
+	if dstVal, has, _ := v.tryGet(dstField); has && matchAnyRuleArg(dstVal, values) {
 		return true
 	}
 
