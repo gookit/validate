@@ -239,7 +239,11 @@ func ByteLength(str string, minLen int, maxLen ...int) bool {
 func RuneLength(val any, minLen int, maxLen ...int) bool {
 	str, isString := val.(string)
 	if !isString {
-		return false
+		rv := reflect.ValueOf(val)
+		if rv.Kind() != reflect.String {
+			return false
+		}
+		str = rv.String()
 	}
 
 	// strLen := len([]rune(str))
