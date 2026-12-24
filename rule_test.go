@@ -300,3 +300,34 @@ func TestSharedRules_concurrentValidate(t *testing.T) {
 	// a fresh validation of an invalid value still fails -> template not polluted.
 	assert.False(t, Struct(&raStatic{Name: "ab", Age: 0}).Validate())
 }
+
+// the args of a rule can contain colons.
+func TestValidation_StringRule_colonInArgs(t *testing.T) {
+	tests := []struct {
+		rule, val string
+		want      bool
+	}{
+		{`regexp:^\d{2}:\d{2}$`, "12:30", true},
+		{`regexp:^\d{2}:\d{2}$`, "12:xx", false},
+		{"startsWith:http://a.com", "http://a.com/index", true},
+		{"startsWith:http://a.com", "http://b.com/index", false},
+		{"gtDate:2020-01-01 10:20:20", "2020-01-01 10:20:30", true},
+		{"gtDate:2020-01-01 10:20:20", "2020-01-01 10:20:10", false},
+		{"in:a:b,c", "a:b", true},
+		{"in:a:b,c", "a", false},
+		{"min_len : 3", "abc", true},
+		{"min_len : 3", "ab", false},
+	}
+	for _, tt := range tests {
+		v := New(map[string]any{"field": tt.val})
+		v.StringRule("field", tt.rule)
+		assert.Eq(t, tt.want, v.Validate(), tt.rule+" on "+tt.val)
+		assert.Eq(t, tt.want, Val(tt.val, tt.rule) == nil, "Val: "+tt.rule+" on "+tt.val)
+	}
+
+	v := New(map[string]any{"other": "val"})
+	v.StringRule("time", "default:12:30")
+	defVal, ok := v.GetDefValue("time")
+	assert.True(t, ok)
+	assert.Eq(t, "12:30", defVal)
+}

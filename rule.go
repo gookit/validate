@@ -186,23 +186,23 @@ func (v *Validation) StringRule(field, rule string, filterRule ...string) *Valid
 
 		// has args "min:12"
 		if strings.ContainsRune(validator, ':') {
-			list := stringSplit(validator, ":")
-			// reassign value
-			validator := list[0]
+			// only the first colon is a separator, the args may contain more. eg "regexp:^\d{2}:\d{2}$"
+			validator, argStr, _ := strings.Cut(validator, ":")
+			validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
 			realName := ValidatorName(validator)
 			switch realName {
 			// add default value for the field
 			case RuleDefault:
-				v.SetDefValue(field, list[1])
+				v.SetDefValue(field, argStr)
 			// eg 'regex:\d{4,6}' dont need split args. args is "\d{4,6}"
 			case RuleRegexp:
-				v.AddRule(field, validator, list[1])
+				v.AddRule(field, validator, argStr)
 			// some special validator. need merge args to one.
 			// "rule_one_of" (#292) also收集为单个 []string 列表参数, 子项为校验器名。
 			case "enum", "notIn", "rule_one_of":
-				v.AddRule(field, validator, parseArgString(list[1]))
+				v.AddRule(field, validator, parseArgString(argStr))
 			default:
-				args := parseArgString(list[1])
+				args := parseArgString(argStr)
 				v.AddRule(field, validator, strings2Args(args)...)
 			}
 		} else {
