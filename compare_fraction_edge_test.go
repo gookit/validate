@@ -38,10 +38,8 @@ func TestCompareRulesFractionalBoundEdge(t *testing.T) {
 	// a named int type stays on the old path, where the comparison yields false
 	assert.False(t, Gt(namedInt(2), "1.5"))
 
-	// a uint64 above MaxInt64 has no int64 form, so an integral bound still gives
-	// false (goutil v0.10.0 reports the overflow); a fractional bound is compared
-	// as a float and does answer
-	assert.False(t, Gt(uint64(math.MaxUint64), "1"))
+	// a uint64 above MaxInt64 has no int64 form, see TestCompareLargeUint
+	assert.True(t, Gt(uint64(math.MaxUint64), "1"))
 	assert.True(t, Gt(uint64(math.MaxUint64), "1.5"))
 }
 
