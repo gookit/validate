@@ -10,6 +10,7 @@ package validators
 
 import (
 	"math"
+	"math/big"
 	"reflect"
 	"strconv"
 	"strings"
@@ -66,6 +67,12 @@ func compareAny(srcVal, dstVal any, op string) bool {
 func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	rv := fl.RV()
 
+	if isLargeUint(rv) || isLargeBound(dstVal) {
+		if n, ok := compareLarge(rv, dstVal); ok {
+			return mathutil.CompInt64(int64(n), 0, op)
+		}
+	}
+
 	// an integer value with a bound that has a fraction, eg. "1.5" of "gt:1.5":
 	// mathutil.ToInt64 rounds such a string ("1.5" -> 2) and truncates a float
 	// (1.5 -> 1), so compare both as float64 instead. Only the bound forms that
@@ -93,6 +100,70 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	// non-pointer: stay box-free for the provably-equivalent concrete forms,
 	// otherwise fall back to compareAny (boxing, exact behavior).
 	return compareRV(rv, dstVal, op)
+}
+
+// isLargeUint reports whether rv is, or points to, an unsigned integer above
+// MaxInt64. mathutil compares integers as int64, which cannot hold it.
+func isLargeUint(rv reflect.Value) bool {
+	if rv.Kind() == reflect.Ptr {
+		rv = rv.Elem()
+	}
+	switch rv.Kind() {
+	case reflect.Uint, reflect.Uint64:
+		return rv.Uint() > math.MaxInt64
+	}
+	return false
+}
+
+// isLargeBound is isLargeUint for the bound of a rule, which can be a string too.
+func isLargeBound(dstVal any) bool {
+	switch val := dstVal.(type) {
+	case uint:
+		return uint64(val) > math.MaxInt64
+	case uint64:
+		return val > math.MaxInt64
+	case string:
+		if len(val) < 19 { // MaxInt64 has 19 digits
+			return false
+		}
+		n, err := strconv.ParseUint(val, 10, 64)
+		return err == nil && n > math.MaxInt64
+	}
+	return false
+}
+
+// compareLarge compares an integer field, or a pointer to one, with a bound
+// without going through int64. It returns -1, 0 or 1, and false when the field is
+// not a plain integer or the bound is not a number.
+func compareLarge(rv reflect.Value, dstVal any) (int, bool) {
+	if _, ok := intAsFloat(rv); !ok {
+		return 0, false
+	}
+	src, _ := exactNumber(reflect.Indirect(rv))
+	dst, ok := exactNumber(reflect.ValueOf(dstVal))
+	if !ok {
+		return 0, false
+	}
+	return src.Cmp(dst), true
+}
+
+// exactNumber converts a number, or a string holding one, without losing precision:
+// 64 bits of mantissa are enough for every (u)int64 and float64.
+func exactNumber(rv reflect.Value) (*big.Float, bool) {
+	f := new(big.Float).SetPrec(64)
+	switch {
+	case !rv.IsValid():
+		return nil, false
+	case rv.CanInt():
+		return f.SetInt64(rv.Int()), true
+	case rv.CanUint():
+		return f.SetUint64(rv.Uint()), true
+	case rv.CanFloat() && !math.IsNaN(rv.Float()):
+		return f.SetFloat64(rv.Float()), true
+	case rv.Kind() == reflect.String:
+		return f.SetString(strings.TrimSpace(rv.String()))
+	}
+	return nil, false
 }
 
 // intAsFloat returns the value of an int(X) or uint(X) field, or of a pointer to
