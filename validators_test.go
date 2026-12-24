@@ -582,6 +582,8 @@ func TestURLString(t *testing.T) {
 	is.True(HasURLSchema("http://a.com"))
 	is.False(HasURLSchema("abd://a.com"))
 	is.False(HasURLSchema("/ab/cd"))
+	is.False(HasURLSchema("xhttp://a.com"))
+	is.False(HasURLSchema("/login?next=http://a.com"))
 
 	// IsURL
 	is.True(IsURL("a.com?p=1"))

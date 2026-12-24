@@ -82,7 +82,7 @@ var (
 	rxLongitude = regexp.MustCompile(Longitude)
 	rxDNSName   = regexp.MustCompile(DNSName)
 	rxFullURL   = regexp.MustCompile(FullURL)
-	rxURLSchema = regexp.MustCompile(URLSchema)
+	rxURLSchema = regexp.MustCompile("^" + URLSchema)
 	// rxSSN            = regexp.MustCompile(`^\d{3}[- ]?\d{2}[- ]?\d{4}$`)
 	rxWinPath  = regexp.MustCompile(WinPath)
 	rxUnixPath = regexp.MustCompile(UnixPath)
