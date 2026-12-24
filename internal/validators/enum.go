@@ -134,16 +134,26 @@ const maxInt64AsFloat = float64(1 << 63)
 
 // enumHas reports whether the basic value is in the given enum.
 func enumHas(enum any, v any) bool {
-	// if is string value
-	if strVal, ok := v.(string); ok {
+	strVal, isString := v.(string)
+	if isString {
 		if ss, ok := enum.([]string); ok {
 			return arrutil.StringsContains(ss, strVal)
 		}
-		return false
 	}
 
 	choices := reflect.ValueOf(enum)
 	if choices.Kind() != reflect.Slice && choices.Kind() != reflect.Array {
+		return false
+	}
+	if isString {
+		if choices.Type().Elem().Kind() != reflect.String {
+			return false
+		}
+		for i := 0; i < choices.Len(); i++ {
+			if choices.Index(i).String() == strVal {
+				return true
+			}
+		}
 		return false
 	}
 	// A malformed choice invalidates the list even after a match.

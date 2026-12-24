@@ -8,6 +8,24 @@ import (
 	"github.com/gookit/validate/v2/internal/fieldval"
 )
 
+func TestEnumStringChoices(t *testing.T) {
+	type Language string
+	type Languages []string
+	for _, choices := range []any{
+		[]Language{"go", "php"},
+		Languages{"go", "php"},
+		[2]string{"go", "php"},
+	} {
+		hit := fieldval.New("language", Language("go"))
+		miss := fieldval.New("language", Language("rust"))
+		assert.True(t, Enum(hit, choices))
+		assert.False(t, NotIn(hit, choices))
+		assert.False(t, Enum(miss, choices))
+		assert.True(t, NotIn(miss, choices))
+	}
+	assert.False(t, Enum(fieldval.New("language", "1"), []int{1}))
+}
+
 func TestEnumSliceValue(t *testing.T) {
 	enum := []string{"go", "php"}
 
