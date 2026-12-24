@@ -72,22 +72,23 @@ func Val(val any, rule string) error {
 
 		// validator has args. eg: "min:12"
 		if strings.ContainsRune(validator, ':') {
-			list := stringSplit(validator, ":")
-			// reassign value
-			validator = list[0]
+			// only the first colon is a separator, the args may contain more.
+			var argStr string
+			validator, argStr, _ = strings.Cut(validator, ":")
+			validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
 			realName = ValidatorName(validator)
 			switch realName {
 			// eg 'regex:\d{4,6}' dont need split args. args is "\d{4,6}"
 			case "regexp":
-				// v.AddRule(field, validator, list[1])
-				r = buildRule(field, validator, realName, []any{list[1]})
+				// v.AddRule(field, validator, argStr)
+				r = buildRule(field, validator, realName, []any{argStr})
 				// some special validator. need merge args to one.
 			case "enum", "notIn":
-				arg := parseArgString(list[1])
+				arg := parseArgString(argStr)
 				// ev.AddRule(field, validator, arg)
 				r = buildRule(field, validator, realName, []any{arg})
 			default:
-				args := parseArgString(list[1])
+				args := parseArgString(argStr)
 				r = buildRule(field, validator, realName, strings2Args(args))
 			}
 		} else {
