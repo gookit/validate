@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- `IsFullURL` checks the host against the DNS name limits now: a host was not limited at all, so
+  `https://<64-char-label>.org` passed while `IsDNSName` rejected it. The port is stripped first so
+  the path and query do not count toward the limits; an IPv4 host is still accepted by the DNS name
+  pattern (see #404).
+- `IsEmail` requires each domain label to start and end with a letter or digit now: a hyphen at
+  either end of a label (`a@-host.org`, `a@sub.host-.org`) passed the domain pattern. Internal
+  hyphens, single-character labels and address literals work as before (see #403).
+- The `len`/`length`, `eq`, `ne`, `int_eq`, `string_contains`, `int_str`, `numeric`, `str_num` and
+  `path_exists` validators had no message of their own, so a failure reported only the generic
+  "field did not pass validation". Messages were added in English, zh-CN, zh-TW and Russian;
+  custom messages still win. `eq` with a nil argument now reports `value must be equal to <nil>`
+  instead of the generic message (see #402).
 - `IsDataURI` (`data_uri`, `dataURI`) stops parsing the metadata at the first comma now: a second
   `;base64,` marker inside the payload or metadata (`data:text/plain;base64,?;base64,YQ==`,
   `data:text/plain,not-base64;base64,YQ==`) passed because only the final suffix was checked. The
