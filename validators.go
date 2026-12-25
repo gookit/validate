@@ -78,7 +78,7 @@ var (
 	// rxFullWidth = regexp.MustCompile(FullWidth)
 	// rxHalfWidth = regexp.MustCompile(HalfWidth)
 	rxBase64    = regexp.MustCompile(Base64)
-	rxDataURI   = regexp.MustCompile(`^data:.+/(.+);base64,(?:.+)`)
+	rxDataURI   = regexp.MustCompile(`^data:[^,\n]+/([^,\n]+);base64,(?:[^,]+)$`)
 	rxLatitude  = regexp.MustCompile(Latitude)
 	rxLongitude = regexp.MustCompile(Longitude)
 	rxDNSName   = regexp.MustCompile(DNSName)
