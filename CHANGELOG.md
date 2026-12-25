@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `isDNSName` (`dns_name`, `dnsName`) and `IsDNSName` reject a name longer than 253 characters now
+  (RFC 1035): each label was limited to 63 characters, but the whole name was not limited. A trailing
+  dot is not counted, so a fully qualified name may be 254 characters long.
 - The message of a validator is found under all of its names now: `gt_date` / `afterDate`,
   `between`, `isEmail`, `cidr`, `data_uri`, `filepath` and other aliases fell back to the generic
   "did not pass validation" message although a specific one exists under another name of the same

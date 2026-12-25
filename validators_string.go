@@ -50,7 +50,14 @@ func IsLatitude(s string) bool { return s != "" && rxLatitude.MatchString(s) }
 func IsLongitude(s string) bool { return s != "" && rxLongitude.MatchString(s) }
 
 // IsDNSName string.
-func IsDNSName(s string) bool { return s != "" && rxDNSName.MatchString(s) }
+//
+// The name may be at most 253 characters long, or 254 with a trailing dot (RFC 1035).
+func IsDNSName(s string) bool {
+	if s == "" || len(s) > 254 || len(s) == 254 && s[253] != '.' {
+		return false
+	}
+	return rxDNSName.MatchString(s)
+}
 
 // HasURLSchema string.
 func HasURLSchema(s string) bool { return s != "" && rxURLSchema.MatchString(s) }
