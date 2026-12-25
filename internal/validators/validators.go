@@ -328,6 +328,17 @@ func fractionalBound(dstVal any) (float64, bool) {
 	return f, true
 }
 
+// HasFraction reports whether val is a float, or a string holding a number, with a
+// fraction. Any other type is false: one with its own Int64() is converted by it.
+func HasFraction(val any) bool {
+	switch val.(type) {
+	case string, float32, float64:
+		_, ok := fractionalBound(val)
+		return ok
+	}
+	return false
+}
+
 // hasFractionMark reports whether a numeric string can hold a fraction: it needs
 // a '.' or an exponent. Cheaper than strings.ContainsAny on this hot path.
 func hasFractionMark(s string) bool {
