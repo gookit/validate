@@ -573,30 +573,29 @@ func (r *Rule) validateWildcardSlice(fm *funcMeta, field string, rftVal reflect.
 		if hasCustomTypes.Load() && subRv.IsValid() {
 			if ev, ok := resolveCustomType(subRv.Interface()); ok {
 				if ev == nil {
-					subVal = nil
-					if !callValidator(v, fm, field, subVal, r.arguments, addNum, nil) {
-						return false
-					}
-					continue
+					subRv = emptyValue
+					subKind = reflect.Invalid
+				} else {
+					subRv = reflect.ValueOf(ev)
+					subKind = subRv.Kind()
 				}
-				subRv = reflect.ValueOf(ev)
-				subKind = subRv.Kind()
 			}
+		}
+
+		var rawVal any
+		if subRv.IsValid() {
+			rawVal = subRv.Interface()
 		}
 
 		// 1.1 convert field value type, is func first argument.
 		if r.nameNotRequired && valArgKind != reflect.Interface && valArgKind != subKind {
-			subVal, ok = convValAsFuncValArgType(fm.name, valArgKind, subKind, subRv.Interface())
+			subVal, ok = convValAsFuncValArgType(fm.name, valArgKind, subKind, rawVal)
 			if !ok {
 				v.convArgTypeError(field, fm.name, subKind, valArgKind, 1)
 				return false
 			}
 		} else {
-			if subRv.IsValid() {
-				subVal = subRv.Interface()
-			} else {
-				subVal = nil
-			}
+			subVal = rawVal
 		}
 
 		// 2. call built in validator. subVal is a slice element, not the
@@ -615,15 +614,26 @@ const timeAsDateLayout = "2006-01-02T15:04:05.000000000Z07:00"
 
 // convert input field value type, is validator func first argument.
 func convValAsFuncValArgType(name string, valArgKind, valKind reflect.Kind, val any) (any, bool) {
+	if val == nil {
+		return nil, false
+	}
+
 	// If the validator function does not expect a pointer, but the value is a pointer,
 	// dereference the value.
 	if valArgKind != reflect.Ptr && valKind == reflect.Ptr {
-		if val == nil {
-			return nil, true
+		rv := reflect.ValueOf(val)
+		for rv.IsValid() && (rv.Kind() == reflect.Ptr || rv.Kind() == reflect.Interface) {
+			if rv.IsNil() {
+				return nil, false
+			}
+			rv = rv.Elem()
+		}
+		if !rv.IsValid() {
+			return nil, false
 		}
 
-		val = reflect.ValueOf(val).Elem().Interface()
-		valKind = reflect.TypeOf(val).Kind()
+		val = rv.Interface()
+		valKind = rv.Kind()
 
 		// the pointed-to value already has the wanted kind, eg. a *Slug of `type Slug string`
 		if valKind == valArgKind {
