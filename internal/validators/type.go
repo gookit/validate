@@ -2,6 +2,7 @@ package validators
 
 import (
 	"reflect"
+	"unicode/utf8"
 
 	"github.com/gookit/goutil/mathutil"
 
@@ -70,7 +71,7 @@ func IsString(fl *fieldval.FieldValue, minAndMaxLen ...int) bool {
 	}
 
 	// length check
-	strLen := len(str)
+	strLen := utf8.RuneCountInString(str)
 	minLen := minAndMaxLen[0]
 
 	// only min length check.
