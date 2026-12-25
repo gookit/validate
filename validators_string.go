@@ -248,7 +248,15 @@ func IsNumeric(v any) bool {
 func IsStringNumber(s string) bool { return s != "" && rxNumber.MatchString(s) }
 
 // IsEmail check
-func IsEmail(s string) bool { return s != "" && rxEmail.MatchString(s) }
+func IsEmail(s string) bool {
+	if s == "" || !rxEmail.MatchString(s) {
+		return false
+	}
+	if strings.HasSuffix(s, "]") {
+		return IsIPv4(s[strings.LastIndexByte(s, '@')+2 : len(s)-1])
+	}
+	return true
+}
 
 // IsUUID string
 func IsUUID(s string) bool { return s != "" && rxUUID.MatchString(s) }
