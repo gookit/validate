@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `isDNSName` (`dns_name`, `dnsName`) and `IsDNSName` reject a label that ends with a hyphen now
+  (`shop-.example.com`, `example.com-`), as RFC 1035 requires: only a leading hyphen was rejected.
 - `IsDataURI` (`data_uri`, `dataURI`) stops parsing the metadata at the first comma now: a second
   `;base64,` marker inside the payload or metadata (`data:text/plain;base64,?;base64,YQ==`,
   `data:text/plain,not-base64;base64,YQ==`) passed because only the final suffix was checked. The

@@ -36,3 +36,26 @@ func TestIsDNSNameLength(t *testing.T) {
 		})
 	}
 }
+
+func TestIsDNSNameHyphen(t *testing.T) {
+	for _, tt := range []struct {
+		input string
+		want  bool
+	}{
+		{"my-shop.example.com", true},
+		{"xn--bcher-kva.example", true},
+		{"a-b", true},
+		{"_dmarc.example.com", true},
+		{strings.Repeat("a", 61) + "-b.com", true},
+
+		{"shop-.example.com", false},
+		{"example-", false},
+		{"example.com-", false},
+		{"example.com-.", false},
+		{"-shop.example.com", false},
+	} {
+		t.Run(tt.input, func(t *testing.T) {
+			assert.Eq(t, tt.want, validate.IsDNSName(tt.input))
+		})
+	}
+}
