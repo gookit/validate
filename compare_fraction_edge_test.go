@@ -8,8 +8,8 @@ import (
 	"github.com/gookit/goutil/x/assert"
 )
 
-// namedInt is not one of the concrete types the compare fast path accepts, so it
-// must keep the pre-existing behaviour (mathutil cannot convert it at all).
+// namedInt is not one of the concrete types the compare fast path accepts, it is
+// compared as its underlying int.
 type namedInt int
 
 // TestCompareRulesFractionalBoundEdge covers the bound forms around the
@@ -35,8 +35,9 @@ func TestCompareRulesFractionalBoundEdge(t *testing.T) {
 	assert.False(t, Max(999, "1e3"))
 	assert.True(t, Max(999, 1e3))
 
-	// a named int type stays on the old path, where the comparison yields false
-	assert.False(t, Gt(namedInt(2), "1.5"))
+	// a named int type is compared like an int
+	assert.True(t, Gt(namedInt(2), "1.5"))
+	assert.False(t, Gt(namedInt(2), "2.5"))
 
 	// a uint64 above MaxInt64 has no int64 form, see TestCompareLargeUint
 	assert.True(t, Gt(uint64(math.MaxUint64), "1"))
