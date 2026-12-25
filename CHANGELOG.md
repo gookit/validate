@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `isLatitude` (`lat`, `latitude`), `isLongitude` (`lon`, `longitude`), `IsLatitude` and `IsLongitude`
+  accept a value with no integer part now, such as `.5` or `-.5`, as `isFloat` does. A lone `.` is still
+  rejected, and so are values over the limits.
 - `IsDataURI` (`data_uri`, `dataURI`) stops parsing the metadata at the first comma now: a second
   `;base64,` marker inside the payload or metadata (`data:text/plain;base64,?;base64,YQ==`,
   `data:text/plain,not-base64;base64,YQ==`) passed because only the final suffix was checked. The
