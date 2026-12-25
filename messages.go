@@ -180,6 +180,7 @@ var builtinMessages = map[string]string{
 	// length
 	"minLength": "{field} min length is %d",
 	"maxLength": "{field} max length is %d",
+	"length":    "{field} length must be equal to %v",
 	// string length. calc rune
 	"stringLength":  "{field} length must be in the range %d - %d",
 	"stringLength1": "{field} min length is %d",
@@ -198,8 +199,11 @@ var builtinMessages = map[string]string{
 	// rule-level logical OR (#292): %v renders the sub-validator name list
 	"rule_one_of": "{field} did not satisfy any of: %v",
 	// int compare
-	"lt": "{field} value should be less than %v",
-	"gt": "{field} value should be greater than %v",
+	"lt":       "{field} value should be less than %v",
+	"gt":       "{field} value should be greater than %v",
+	"isEqual":  "{field} value must be equal to %v",
+	"notEqual": "{field} value cannot be equal to %v",
+	"intEqual": "{field} value must be equal to %v",
 	// required
 	"required":           "{field} is required to not be empty",
 	"requiredIf":         "{field} is required when {args0} is in {args1end}",
@@ -224,14 +228,15 @@ var builtinMessages = map[string]string{
 	"strings": "{field} value must be a []string",
 	"notIn":   "{field} value must not be in the given enum list %v",
 	//
-	"contains":    "{field} value does not contain %s",
-	"notContains": "{field} value contains %s",
-	"startsWith":  "{field} value does not start with %s",
-	"endsWith":    "{field} value does not end with %s",
-	"email":       "{field} value is an invalid email address",
-	"regex":       "{field} value does not pass the regex check",
-	"file":        "{field} value must be a file",
-	"image":       "{field} value must be an image",
+	"contains":       "{field} value does not contain %s",
+	"stringContains": "{field} value does not contain %s",
+	"notContains":    "{field} value contains %s",
+	"startsWith":     "{field} value does not start with %s",
+	"endsWith":       "{field} value does not end with %s",
+	"email":          "{field} value is an invalid email address",
+	"regex":          "{field} value does not pass the regex check",
+	"file":           "{field} value must be a file",
+	"image":          "{field} value must be an image",
 	// date
 	"date":    "{field} value should be a date string",
 	"gtDate":  "{field} value should be after %s",
@@ -255,6 +260,9 @@ var builtinMessages = map[string]string{
 	"lat":            "{field} value should be a latitude coordinate",
 	"lon":            "{field} value should be a longitude coordinate",
 	"num":            "{field} value should be a num (>=0) string",
+	"isNumeric":      "{field} value should be a num (>=0) string",
+	"isStringNumber": "{field} value should be a num (>=0) string",
+	"isIntString":    "{field} value should be an integer string",
 	"mac":            "{field} value should be a MAC address",
 	"cnMobile":       "{field} value should be string of Chinese 11-digit mobile phone numbers",
 	"printableASCII": "{field} value should be a printable ASCII string",
@@ -273,6 +281,7 @@ var builtinMessages = map[string]string{
 	"uuid5":          "{field} value should be a UUID5 string",
 	"uuid7":          "{field} value should be a version 7 UUID",
 	"filePath":       "{field} value should be an existing file path",
+	"pathExists":     "{field} value should be an existing path",
 	"unixPath":       "{field} value should be a unix path string",
 	"winPath":        "{field} value should be a windows path string",
 	"isbn10":         "{field} value should be a isbn10 string",

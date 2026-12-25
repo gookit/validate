@@ -79,9 +79,10 @@ func IsFullURL(s string) bool {
 		if err != nil || port > 65535 {
 			return false
 		}
+		authority = authority[:i]
 	}
 
-	return true
+	return IsDNSName(authority)
 }
 
 // IsURL string. This is a loose URI-reference check (relative refs, paths and

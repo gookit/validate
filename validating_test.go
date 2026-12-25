@@ -322,7 +322,7 @@ func TestValidation_Validate_argHasNil(t *testing.T) {
 	v := Map(d).AppendRules(r1)
 
 	assert.False(t, v.Validate())
-	assert.Equal(t, `age field did not pass validation`, v.Errors.One())
+	assert.Equal(t, `age value must be equal to <nil>`, v.Errors.One())
 }
 
 var nestedMap = map[string]any{
