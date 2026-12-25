@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- `IsDataURI` (`data_uri`, `dataURI`) stops parsing the metadata at the first comma now: a second
+  `;base64,` marker inside the payload or metadata (`data:text/plain;base64,?;base64,YQ==`,
+  `data:text/plain,not-base64;base64,YQ==`) passed because only the final suffix was checked. The
+  regexp excludes commas from the metadata and requires the marker at the payload boundary; the
+  payload itself cannot contain a comma (see #401).
+- `HasURLSchema` and `IsFullURL` match the supported schemes case-insensitively now
+  (`HTTPS://example.org`, `HtTp://example.org`), while an unknown scheme (`OTHER://`) is still
+  rejected. The case-insensitive group is limited to the scheme names, so the host and port rules
+  are unchanged (see #400).
+- `IsEmail` checks a bracketed IPv4 address literal with the IPv4 validator now: the email pattern
+  accepted any 1-3 digits per octet, so `user@[192.0.2.256]` passed (see #399).
+- The compare rules (`min`, `max`, `gt`, `gte`, `lt`, `lte`, `between` and the `gtField` family)
+  compare values of a defined type as their underlying type now: a field of `type Age int` failed
+  every compare rule before (`Age(18)` with `min:1` was false). A type with its own
+  `Int64()`/`Float64()` method, such as `json.Number`, is still compared through that method.
+  Data of a defined type that these rules used to reject can now pass (see #398).
 - `isDNSName` (`dns_name`, `dnsName`) and `IsDNSName` reject a name longer than 253 characters now
   (RFC 1035): each label was limited to 63 characters, but the whole name was not limited. A trailing
   dot is not counted, so a fully qualified name may be 254 characters long.
