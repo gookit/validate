@@ -145,6 +145,25 @@ func underlyingRV(rv reflect.Value) reflect.Value {
 	return ev.Convert(typ)
 }
 
+// Underlying returns a number, string or bool of a defined type (eg. type Age int)
+// as its predeclared type, for the type rules that check the dynamic type. Any other
+// value, including json.Number and pointers, is returned as is.
+func Underlying(val any) any {
+	switch val.(type) {
+	case nil, string, bool, int, int64, float64: // the common types, skip the reflection
+		return val
+	}
+
+	rv := reflect.ValueOf(val)
+	if rv.Kind() == reflect.Ptr {
+		return val
+	}
+	if rv.Kind() == reflect.Bool {
+		return rv.Bool()
+	}
+	return underlyingRV(rv).Interface()
+}
+
 // underlyingBound is underlyingRV for the bound of a rule: it has a defined type
 // when it is the value of another field, eg. in "gtField:Min".
 func underlyingBound(dstVal any) any {

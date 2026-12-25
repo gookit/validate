@@ -27,7 +27,7 @@ func IsInt(fl *fieldval.FieldValue, minAndMax ...int64) bool {
 		return false
 	}
 
-	intVal, valid := mathutil.StrictInt(fl.Indirect())
+	intVal, valid := mathutil.StrictInt(Underlying(fl.Indirect()))
 	if !valid {
 		return false
 	}
@@ -52,7 +52,7 @@ func IsInt(fl *fieldval.FieldValue, minAndMax ...int64) bool {
 // 原 = val = IndirectValue(val); if val == nil return false; str,isStr := val.(string);
 // 然后按 minAndMaxLen 个数做长度判定。nil 判定在 Indirect 之后(与原函数顺序一致)。
 func IsString(fl *fieldval.FieldValue, minAndMaxLen ...int) bool {
-	v := fl.Indirect()
+	v := Underlying(fl.Indirect())
 	if v == nil {
 		return false
 	}

@@ -20,9 +20,9 @@ import (
 //
 // public 无 indirection,对 fl.RealV().Interface() 直接做 type-switch。RealV 已完成
 // reflect.Call 路径的那一次预解引用,这里不再二次解引用 —— 与 public(RealV().Interface())
-// 逐分支一致。注意用动态类型 type-switch(命名类型 type MyInt int 会落到 int case)。
+// 逐分支一致。命名类型(type MyInt int)先经 Underlying 转为其底层类型。
 func IsUint(fl *fieldval.FieldValue) bool {
-	switch typVal := fl.RealV().Interface().(type) {
+	switch typVal := Underlying(fl.RealV().Interface()).(type) {
 	case int:
 		return typVal >= 0
 	case int8:
@@ -46,12 +46,11 @@ func IsUint(fl *fieldval.FieldValue) bool {
 //
 // public = IndirectValue(val) 后 val.(bool) / val.(string)→strutil.ToBool。复现:对
 // fl.RealV()(已预解一层)再做一次 IndirectValue(=第二层),得到的动态类型断言 .(bool)
-// /.(string)。⚠️ 用动态类型断言而非 Kind:命名类型 type MyBool bool 会判 false,与 public
-// 的 val.(bool) 一致。
+// /.(string)。命名类型(type MyBool bool)先经 Underlying 转为其底层类型,与 public 一致。
 func IsBool(fl *fieldval.FieldValue) bool {
 	rv := fl.RealV()
 	// 第二层 indirection,等价于 public 收到 RealV().Interface() 后自做的 IndirectValue。
-	v := reflectx.IndirectValueRV(rv, rv.Interface())
+	v := Underlying(reflectx.IndirectValueRV(rv, rv.Interface()))
 
 	if _, ok := v.(bool); ok {
 		return true
