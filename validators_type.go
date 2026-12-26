@@ -16,7 +16,7 @@ import (
 
 // IsUint check, allow: intX, uintX, string
 func IsUint(val any) bool {
-	switch typVal := val.(type) {
+	switch typVal := ivalidators.Underlying(val).(type) {
 	case int:
 		return typVal >= 0
 	case int8:
@@ -38,7 +38,7 @@ func IsUint(val any) bool {
 
 // IsBool check. allow: bool, string.
 func IsBool(val any) bool {
-	val = reflectx.IndirectValue(val)
+	val = ivalidators.Underlying(reflectx.IndirectValue(val))
 
 	if _, ok := val.(bool); ok {
 		return true
@@ -53,7 +53,7 @@ func IsBool(val any) bool {
 
 // IsFloat check. allow: floatX, string
 func IsFloat(val any) bool {
-	val = reflectx.IndirectValue(val)
+	val = ivalidators.Underlying(reflectx.IndirectValue(val))
 
 	if val == nil {
 		return false
