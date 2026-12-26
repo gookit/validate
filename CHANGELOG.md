@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Wildcard slices with a `nil` element (`{"emails": ["a@example.com", null]}`) or typed nil
+  pointers (`(*string)(nil)`, `*any` to nil, `**string`) panicked in the argument conversion of
+  validators that take a concrete type (`email`, `startsWith`, `url`, custom `func(int) bool`).
+  `nil` is rejected in the conversion now instead of being dereferenced, and a nil element no
+  longer coerces to `""`/`0`; `Val(addr, "email")` with a nil `*string` returns an error
+  (see #411).
+- The date rules `gt_date`, `gte_date`, `lt_date` and `lte_date` always failed on a `time.Time`
+  value: it was converted with `time.Time.String()` (`2026-01-01 00:00:00 +0000 UTC`), which
+  `strutil.ToTime()` cannot parse. For these four rules a `time.Time` or `*time.Time` is written in
+  RFC 3339 form (with fraction and offset) now, including slice elements; strings and other rules
+  are unchanged (see #410).
+- `int_eq` (`intEq`, `intEqual`) accepted a value with a fraction because it was converted with
+  `mathutil.Int64` first: JSON `18.9` and `"17.5"` passed `int_eq:18`. A float or numeric string
+  with a fraction is rejected now; `18`, JSON `18`, `"18"` and `"18.0"` still pass. This rejects
+  values with a fraction that passed before, including a computed float such as `1.1 * 100` for
+  `int_eq:110` (see #407).
+- `isString` with length arguments counted bytes, so `IsString("中文字", 1, 3)` was false while
+  `MaxLength("中文字", 3)` was true. The length is counted in runes now, like `minLen`, `maxLen` and
+  `length` (see #406).
+- The type rules `int`, `uint`, `float`, `string` and `bool` only matched the predeclared types, so
+  every value of a defined type (`type Status int` with `int:1,3`) failed. They convert the value to
+  its underlying type first now (a type with its own `Int64()`/`Float64()`, such as `json.Number`,
+  is left as is); data of a defined type that these rules used to reject can now pass (see #405).
 - `isDNSName` (`dns_name`, `dnsName`) and `IsDNSName` reject a label that ends with a hyphen now
   (`shop-.example.com`, `example.com-`), as RFC 1035 requires: only a leading hyphen was rejected.
 - `isLatitude` (`lat`, `latitude`), `isLongitude` (`lon`, `longitude`), `IsLatitude` and `IsLongitude`
