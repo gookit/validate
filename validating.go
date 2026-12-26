@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/gookit/goutil/maputil"
 	"github.com/gookit/goutil/strutil"
@@ -513,7 +514,7 @@ func (r *Rule) valueValidate(field, name string, fv *fieldval.FieldValue, v *Val
 	vfv := fv
 	var convVal any
 	if r.nameNotRequired && !isFieldCtx && valArgKind != reflect.Interface && valArgKind != valKind {
-		convVal, ok = convValAsFuncValArgType(valArgKind, valKind, fv.Src())
+		convVal, ok = convValAsFuncValArgType(fm.name, valArgKind, valKind, fv.Src())
 		if !ok {
 			v.convArgTypeError(field, fm.name, valKind, valArgKind, 1)
 			return false
@@ -585,7 +586,7 @@ func (r *Rule) validateWildcardSlice(fm *funcMeta, field string, rftVal reflect.
 
 		// 1.1 convert field value type, is func first argument.
 		if r.nameNotRequired && valArgKind != reflect.Interface && valArgKind != subKind {
-			subVal, ok = convValAsFuncValArgType(valArgKind, subKind, subRv.Interface())
+			subVal, ok = convValAsFuncValArgType(fm.name, valArgKind, subKind, subRv.Interface())
 			if !ok {
 				v.convArgTypeError(field, fm.name, subKind, valArgKind, 1)
 				return false
@@ -608,8 +609,12 @@ func (r *Rule) validateWildcardSlice(fm *funcMeta, field string, rftVal reflect.
 	return true
 }
 
+// timeAsDateLayout keeps the exact instant of a time.Time. The fraction is always written,
+// strutil.ToTime() needs it to read the time zone offset.
+const timeAsDateLayout = "2006-01-02T15:04:05.000000000Z07:00"
+
 // convert input field value type, is validator func first argument.
-func convValAsFuncValArgType(valArgKind, valKind reflect.Kind, val any) (any, bool) {
+func convValAsFuncValArgType(name string, valArgKind, valKind reflect.Kind, val any) (any, bool) {
 	// If the validator function does not expect a pointer, but the value is a pointer,
 	// dereference the value.
 	if valArgKind != reflect.Ptr && valKind == reflect.Ptr {
@@ -623,6 +628,14 @@ func convValAsFuncValArgType(valArgKind, valKind reflect.Kind, val any) (any, bo
 		// the pointed-to value already has the wanted kind, eg. a *Slug of `type Slug string`
 		if valKind == valArgKind {
 			return val, true
+		}
+	}
+
+	// the text of time.Time.String() is not a date string that the date rules can parse
+	if t, ok := val.(time.Time); ok {
+		switch name {
+		case "afterDate", "beforeDate", "afterOrEqualDate", "beforeOrEqualDate":
+			return t.Format(timeAsDateLayout), true
 		}
 	}
 
