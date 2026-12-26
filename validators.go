@@ -17,7 +17,7 @@ import (
 // The UUID patterns ignore case: RFC 4122 section 3 writes the hex digits in
 // lower case, but says they are case insensitive on input.
 const (
-	Email     = `^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}))$`
+	Email     = `^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+(?:[a-zA-Z]{2,}|(?i:xn--)[a-zA-Z0-9-]*[a-zA-Z0-9])))$`
 	UUID3     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-3[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 	UUID4     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 	UUID5     = "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -37,7 +37,7 @@ const (
 	// the over-permissive cases of the old `[\w./#=?&-_%]+` blob (#138): a missing
 	// TLD ("https://www"), invalid host chars ("https://not%23"), or an underscore
 	// in the host ("https://www.googl_?e.com/...").
-	FullURL      = `^(?i:ftp|tcp|udp|wss?|https?)://(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}|(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d))(?::\d{1,5})?(?:[/?#]\S*)?$`
+	FullURL      = `^(?i:ftp|tcp|udp|wss?|https?)://(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+(?:[a-zA-Z]{2,}|(?i:xn--)[a-zA-Z0-9-]*[a-zA-Z0-9])|(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d))(?::\d{1,5})?(?:[/?#]\S*)?$`
 	URLSchema    = `((?i:ftp|tcp|udp|wss?|https?):\/\/)`
 	URLUsername  = `(\S+(:\S*)?@)`
 	URLPath      = `((\/|\?|#)[^\s]*)`
