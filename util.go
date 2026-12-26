@@ -372,12 +372,17 @@ func eq(arg1 reflect.Value, arg2 reflect.Value) (bool, error) {
 
 	truth := false
 	if k1 != k2 {
-		// Special case: Can compare integer values regardless of type's sign.
+		// Special case: Can compare integer values regardless of type's sign,
+		// and a float with an integer.
 		switch {
 		case k1 == intKind && k2 == uintKind:
 			truth = v1.Int() >= 0 && uint64(v1.Int()) == v2.Uint()
 		case k1 == uintKind && k2 == intKind:
 			truth = v2.Int() >= 0 && v1.Uint() == uint64(v2.Int())
+		case k1 == floatKind && (k2 == intKind || k2 == uintKind):
+			truth = floatEqInt(v1.Float(), v2)
+		case k2 == floatKind && (k1 == intKind || k1 == uintKind):
+			truth = floatEqInt(v2.Float(), v1)
 			// default:
 			// 	 return false, errBadComparison
 		}
@@ -476,6 +481,15 @@ func removeTypePtr(t reflect.Type) reflect.Type {
 // 	}
 // 	return v, false
 // }
+
+// floatEqInt reports whether f is exactly the integer iv, an int(X) or uint(X) value.
+// The upper bounds keep the conversion of f in range.
+func floatEqInt(f float64, iv reflect.Value) bool {
+	if iv.CanInt() {
+		return f == float64(iv.Int()) && f < 1<<63 && int64(f) == iv.Int()
+	}
+	return f == float64(iv.Uint()) && f < 1<<64 && uint64(f) == iv.Uint()
+}
 
 // indirectInterface returns the concrete value in an interface value,
 // or else the zero reflect.Value.
