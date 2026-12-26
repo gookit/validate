@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `isDNSName` (`dns_name`, `dnsName`) and `IsDNSName` reject a label that ends with a hyphen now
+  (`shop-.example.com`, `example.com-`), as RFC 1035 requires: only a leading hyphen was rejected.
 - `IsFullURL` checks the host against the DNS name limits now: a host was not limited at all, so
   `https://<64-char-label>.org` passed while `IsDNSName` rejected it. The port is stripped first so
   the path and query do not count toward the limits; an IPv4 host is still accepted by the DNS name
