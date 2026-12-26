@@ -234,8 +234,20 @@ func isLargeBound(dstVal any) bool {
 		}
 		n, err := strconv.ParseUint(val, 10, 64)
 		return err == nil && n > math.MaxInt64
+	case float64:
+		return outsideInt64(val)
+	case float32:
+		return outsideInt64(float64(val))
 	}
 	return false
+}
+
+// outsideInt64 reports whether f is a number, or an infinity, that int64 cannot
+// hold: below -2^63 or from 2^63 on. A float64 of that size has no fraction, so
+// the fractional-bound path leaves it to the integer comparison, which cannot
+// convert it either.
+func outsideInt64(f float64) bool {
+	return f >= 1<<63 || f < -(1<<63)
 }
 
 // compareLarge compares an integer field, or a pointer to one, with a bound
