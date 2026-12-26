@@ -155,6 +155,11 @@ func containsRuleArg(list, arg any) bool {
 
 // IntEqual check
 func IntEqual(val any, wantVal int64) bool {
+	// mathutil.Int64 cuts the fraction of a float and rounds a numeric string
+	if ivalidators.HasFraction(val) {
+		return false
+	}
+
 	// intVal, isInt := IntVal(val)
 	intVal, err := mathutil.Int64(val)
 	if err != nil {
