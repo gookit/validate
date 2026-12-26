@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `IsEmail` accepted a quoted local part with an unescaped quote inside (`"john"doe"@example.com`,
+  `"john"@doe"@example.com`, `"john\"@example.com`): the quoted-string alternative was `".+"`,
+  whose greedy match ran past the closing quote. The quoted string is spelled out as
+  `"(?:[^"\\\r\n]|\\.)+"` now, so a quote or backslash escape inside is respected
+  (see #414).
+- `IsEmail` and `IsFullURL` accept an internationalized top-level domain in its ASCII (`xn--`)
+  form now: `user@xn--e1afmkfd.xn--p1ai`, `https://example.xn--fiqs8s/`. Only a label starting with
+  `xn--` is accepted in addition, so `example.123` and `example.p1ai` are still rejected; the
+  exported `Email` and `FullURL` constants change (see #413).
+- An integer value compared with an integral float bound beyond the `int64` range (`Lt(5, 1e19)`,
+  `Max(5, 1e19)`, `Gt(5, -1e19)`) converted the bound to `int64`, which wrapped or saturated, so
+  the result was wrong or platform-dependent. Such a float32/float64 bound (including an infinity,
+  but not NaN) is compared exactly through `compareLarge` now, like a `uint64` above `MaxInt64`
+  (see #412).
 - Wildcard slices with a `nil` element (`{"emails": ["a@example.com", null]}`) or typed nil
   pointers (`(*string)(nil)`, `*any` to nil, `**string`) panicked in the argument conversion of
   validators that take a concrete type (`email`, `startsWith`, `url`, custom `func(int) bool`).
