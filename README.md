@@ -19,7 +19,7 @@
 - Support scene settings, verify different fields in different scenes
 - Support custom error messages, field translates.
   - Can use `message`, `label` tags in struct
-- Customizable i18n aware error messages, built in `en`, `zh-CN`, `zh-TW`
+- Customizable i18n aware error messages, built in `en`, `az-AZ`, `tr-TR`, `zh-CN`, `zh-TW`
 - Built-in common data type filter/converter. see [Built In Filters](#built-in-filters)
 - Many commonly used validators have been built in(**> 70**), see [Built In Validators](#built-in-validators)
 - Can use `validate` in any frameworks, such as Gin, Echo, Chi and more
