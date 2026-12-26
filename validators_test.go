@@ -124,6 +124,9 @@ func TestTypeCheck(t *testing.T) {
 	is.False(IsString(3, 4))
 	is.False(IsString("str", 4))
 	is.False(IsString("str", 1, 2))
+	// the length is counted in characters, as in minLen and maxLen
+	is.True(IsString("中文字", 3, 3))
+	is.False(IsString("中文字", 4))
 
 	// IsMap
 	is.True(IsMap(map[string]int{}))
