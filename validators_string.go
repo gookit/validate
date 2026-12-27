@@ -13,6 +13,7 @@ import (
 
 	"github.com/gookit/goutil/strutil"
 	"github.com/gookit/validate/v2/internal/reflectx"
+	ivalidators "github.com/gookit/validate/v2/internal/validators"
 )
 
 // ActiveURLTimeout is the per-request timeout used by IsActiveURL when probing
@@ -224,6 +225,17 @@ func IsAlphaNum(s string) bool { return s != "" && rxAlphaNum.MatchString(s) }
 // IsAlphaDash string.
 func IsAlphaDash(s string) bool { return s != "" && rxAlphaDash.MatchString(s) }
 
+// numberToString is strutil.ToString, which only knows the predeclared types, with a
+// second try on the underlying value for a defined type (eg. type Age int). A type with
+// its own String() is checked by that text.
+func numberToString(v any) (string, error) {
+	s, err := strutil.ToString(v)
+	if err != nil {
+		return strutil.ToString(ivalidators.Underlying(v))
+	}
+	return s, nil
+}
+
 // IsNumber string. should >= 0
 func IsNumber(v any) bool {
 	v = reflectx.IndirectValue(v)
@@ -232,7 +244,7 @@ func IsNumber(v any) bool {
 		return false
 	}
 
-	if s, err := strutil.ToString(v); err == nil {
+	if s, err := numberToString(v); err == nil {
 		return s != "" && rxNumber.MatchString(s)
 	}
 	return false
@@ -246,7 +258,7 @@ func IsNumeric(v any) bool {
 		return false
 	}
 
-	if s, err := strutil.ToString(v); err == nil {
+	if s, err := numberToString(v); err == nil {
 		return s != "" && rxNumber.MatchString(s)
 	}
 	return false
