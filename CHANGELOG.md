@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `isEmail` (`email`) and `IsEmail` check the length limits of RFC 5321 now: an address longer than
+  254 characters, a local part longer than 64 or a domain label longer than 63 is rejected. Only the
+  form of the address was matched before, so any length passed.
 - New built-in message locales `tr-TR` (`locales/trtr`) and `az-AZ` (`locales/azaz`) cover every
   key of the built-in messages, with the same format verbs and placeholders; see the locale
   packages for `Register` and `RegisterGlobal` (see #416).
