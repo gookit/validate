@@ -28,7 +28,8 @@ func IsInt(fl *fieldval.FieldValue, minAndMax ...int64) bool {
 		return false
 	}
 
-	intVal, valid := mathutil.StrictInt(Underlying(fl.Indirect()))
+	val := Underlying(fl.Indirect())
+	intVal, valid := mathutil.StrictInt(val)
 	if !valid {
 		return false
 	}
@@ -36,6 +37,12 @@ func IsInt(fl *fieldval.FieldValue, minAndMax ...int64) bool {
 	argLn := len(minAndMax)
 	if argLn == 0 { // only check type
 		return true
+	}
+
+	// StrictInt converts unsigned values above MaxInt64 to negative numbers.
+	// Such a value exceeds every int64 minimum and every int64 maximum.
+	if intVal < 0 && reflect.ValueOf(val).CanUint() {
+		return argLn == 1
 	}
 
 	// value check
