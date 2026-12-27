@@ -917,12 +917,14 @@ func (v *Validation) isNotNeedToCheck(field string) bool {
 		return false
 	}
 
-	// exact / ancestor-prefix match against the plain scene field list.
-	// start at i=1: fields[0:0] is the empty prefix and never a valid scene key.
+	// Each dot ends an ancestor path. Look up those prefixes directly
+	// without splitting the field and joining its segments again.
 	if len(v.sceneFields) > 0 {
-		fields := strings.Split(field, ".")
-		for i := 1; i < len(fields); i++ {
-			if _, ok := v.sceneFields[strings.Join(fields[0:i], ".")]; ok {
+		for i := 0; i < len(field); i++ {
+			if field[i] != '.' {
+				continue
+			}
+			if _, ok := v.sceneFields[field[:i]]; ok {
 				return false
 			}
 		}

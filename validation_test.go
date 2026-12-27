@@ -1225,3 +1225,26 @@ func TestValidation_GteField(t *testing.T) {
 	ok := v.GteField(ts.End, "start")
 	assert.False(t, ok)
 }
+
+func TestSceneFieldBoundaries(t *testing.T) {
+	v := Map(M{})
+	v.WithScenes(SValues{"edit": {"Order.Shipping", "Order.ID", "Items.*.SKU"}}).AtScene("edit")
+	v.sceneFields = v.sceneFieldMap()
+
+	for _, tc := range []struct {
+		field string
+		check bool
+	}{
+		{"Order", false},
+		{"Order.ID", true},
+		{"Order.Shipping.Address.City", true},
+		{"Order.ShippingMethod", false},
+		{"Order.Billing.Address.City", false},
+		{"Items.12.SKU", true},
+		{"Items.12.Price", false},
+	} {
+		if got := !v.isNotNeedToCheck(tc.field); got != tc.check {
+			t.Errorf("check %q = %t, want %t", tc.field, got, tc.check)
+		}
+	}
+}

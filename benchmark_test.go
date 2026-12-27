@@ -1,6 +1,9 @@
 package validate
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 // NOTE: The two benchmarks below (BenchmarkFieldSuccess / BenchmarkFieldSuccessParallel)
 // are "reuse-instance" form: they call v.Validate() repeatedly on the SAME Validation
@@ -177,5 +180,26 @@ func BenchmarkStructFirstParse(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_ = Struct(&u)
+	}
+}
+
+// BenchmarkValidateShippingScene validates just the shipping address on an
+// order form that also has rules for each line item.
+func BenchmarkValidateShippingScene(b *testing.B) {
+	v := Map(M{"Shipping": M{"City": "London", "Country": "GB"}})
+	v.StringRule("Shipping.City", "required")
+	v.StringRule("Shipping.Country", "required")
+	for i := 0; i < 20; i++ {
+		v.StringRule(fmt.Sprintf("Items.%d.SKU", i), "required")
+		v.StringRule(fmt.Sprintf("Items.%d.Quantity", i), "required")
+	}
+	v.WithScenes(SValues{"shipping": {"Shipping"}})
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		v.ResetResult()
+		if !v.Validate("shipping") {
+			b.Fatal(v.Errors)
+		}
 	}
 }
