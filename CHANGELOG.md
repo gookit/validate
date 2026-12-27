@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New built-in message locales `tr-TR` (`locales/trtr`) and `az-AZ` (`locales/azaz`) cover every
+  key of the built-in messages, with the same format verbs and placeholders; see the locale
+  packages for `Register` and `RegisterGlobal` (see #416).
 - `IsEmail` accepted a quoted local part with an unescaped quote inside (`"john"doe"@example.com`,
   `"john"@doe"@example.com`, `"john\"@example.com`): the quoted-string alternative was `".+"`,
   whose greedy match ran past the closing quote. The quoted string is spelled out as
