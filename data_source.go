@@ -685,6 +685,18 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 	// Notice: need convert value type
 	// - check whether you can direct convert type
 	rftVal := reflectx.RemoveValuePtr(reflect.ValueOf(val))
+	// - an integer is written as number, Convert() would use it as a code point: 65 => "A"
+	if fv.Kind() == reflect.String {
+		if rftVal.CanInt() {
+			fv.SetString(strconv.FormatInt(rftVal.Int(), 10))
+			return val, nil
+		}
+		if rftVal.CanUint() {
+			fv.SetString(strconv.FormatUint(rftVal.Uint(), 10))
+			return val, nil
+		}
+	}
+
 	if rftVal.Type().ConvertibleTo(fv.Type()) {
 		fv.Set(rftVal.Convert(fv.Type()))
 		return val, nil
