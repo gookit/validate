@@ -268,12 +268,30 @@ func IsNumeric(v any) bool {
 func IsStringNumber(s string) bool { return s != "" && rxNumber.MatchString(s) }
 
 // IsEmail check
+//
+// The address may be at most 254 characters long, its local part at most 64 and each label of
+// its domain at most 63 (RFC 5321).
 func IsEmail(s string) bool {
-	if s == "" || !rxEmail.MatchString(s) {
+	if s == "" || len(s) > 254 || !rxEmail.MatchString(s) {
 		return false
 	}
-	if strings.HasSuffix(s, "]") {
-		return IsIPv4(s[strings.LastIndexByte(s, '@')+2 : len(s)-1])
+
+	// the domain has no '@', so the last one ends the local part, even a quoted one
+	at := strings.LastIndexByte(s, '@')
+	if at > 64 {
+		return false
+	}
+
+	domain := s[at+1:]
+	if strings.HasSuffix(domain, "]") {
+		return IsIPv4(domain[1 : len(domain)-1])
+	}
+	for domain != "" {
+		var label string
+		label, domain, _ = strings.Cut(domain, ".")
+		if len(label) > 63 {
+			return false
+		}
 	}
 	return true
 }
