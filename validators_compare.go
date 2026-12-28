@@ -247,7 +247,7 @@ func ByteLength(str string, minLen int, maxLen ...int) bool {
 func RuneLength(val any, minLen int, maxLen ...int) bool {
 	str, isString := val.(string)
 	if !isString {
-		rv := reflect.ValueOf(val)
+		rv := reflectx.RemoveValuePtr(reflect.ValueOf(val))
 		if rv.Kind() != reflect.String {
 			return false
 		}

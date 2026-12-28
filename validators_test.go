@@ -720,6 +720,19 @@ func TestCalcLength(t *testing.T) {
 	is.Equal(CalcLength(&ptrStr), 4)
 }
 
+func TestRuneLengthStringPointer(t *testing.T) {
+	label := "a中文"
+	is := assert.New(t)
+	is.True(RuneLength(&label, 3, 3))
+	is.False(RuneLength(&label, 4))
+	is.False(RuneLength((*string)(nil), 0))
+	is.False(RuneLength(new(int), 0))
+
+	v := Map(map[string]any{"label": &label})
+	v.StringRule("label", "rune_len:3,3")
+	is.True(v.Validate())
+}
+
 func TestRuneLengthDefinedString(t *testing.T) {
 	type Label string
 	label := Label("a中文")
