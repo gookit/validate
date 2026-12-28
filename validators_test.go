@@ -1,6 +1,7 @@
 package validate
 
 import (
+	"math"
 	"reflect"
 	"testing"
 
@@ -50,6 +51,26 @@ func TestContains(t *testing.T) {
 }
 
 // ------------------ type validator ------------------
+
+func TestIsIntUnsignedBounds(t *testing.T) {
+	is := assert.New(t)
+	large := uint64(math.MaxUint64)
+	is.True(IsInt(large))
+	is.True(IsInt(large, 0))
+	is.False(IsInt(large, -1, 0))
+	is.True(IsInt(uint64(math.MaxInt64), 0, math.MaxInt64))
+	is.False(IsInt(int64(-1), 0))
+	is.True(IsInt(int64(-1), -1, 0))
+
+	type Count uint64
+	count := Count(1 << 63)
+	is.True(IsInt(&count, math.MaxInt64))
+	is.False(IsInt(count, math.MinInt64, math.MaxInt64))
+
+	v := Map(map[string]any{"count": large})
+	v.StringRule("count", "int:0")
+	is.True(v.Validate())
+}
 
 func TestIntCheck(t *testing.T) {
 	is := assert.New(t)
