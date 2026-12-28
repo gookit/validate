@@ -566,13 +566,22 @@ func (d *StructData) loadMessagesFromTag(trans *Translator, field, vRule, vMsg s
 
 	// multi message for validators
 	// eg: `message:"required:name is required | minLen:name min len is %d"`
-	for _, validatorWithMsg := range strings.Split(vMsg, "|") {
-		// validatorWithMsg eg: "required:name is required"
-		nodes := strings.SplitN(validatorWithMsg, ":", 2)
+	for _, seg := range strings.Split(vMsg, "|") {
+		seg = strings.TrimSpace(seg)
+		if seg == "" {
+			continue
+		}
 
-		validator := nodes[0]
-		msgKey = field + "." + validator
+		// no validator name: fallback message of the field, same as StringMessage()
+		validator, msg, ok := strings.Cut(seg, ":")
+		if !ok {
+			trans.AddMessage(field, seg)
+			continue
+		}
 
-		trans.AddMessage(msgKey, strings.TrimSpace(nodes[1]))
+		validator, msg = strings.TrimSpace(validator), strings.TrimSpace(msg)
+		if validator != "" && msg != "" {
+			trans.AddMessage(field+"."+validator, msg)
+		}
 	}
 }
