@@ -2,9 +2,27 @@
 
 ## Unreleased
 
+- Scene matching walks the dots of a field path directly to look up ancestor paths instead of
+  splitting the field and joining the parts again; the matching result does not change
+  (see #422).
+- `RuneLength` dereferences a string pointer before checking the kind now, so `rune_len:3,3` on a
+  `*string` (`a中文`) works like on a plain string; a nil pointer returns false (see #421).
 - `isEmail` (`email`) and `IsEmail` check the length limits of RFC 5321 now: an address longer than
   254 characters, a local part longer than 64 or a domain label longer than 63 is rejected. Only the
   form of the address was matched before, so any length passed.
+- The `message` tag now trims the segments and skips empty ones, and a segment without a validator
+  name is used as the fallback message of the field: `message:"required:name is required | minLen : name is too short"`
+  applies the second message, and a trailing `|` no longer panics with index out of range
+  (see #419).
+- `int_eq`, `number` and `numeric` accept a value of a defined type now (`type Age int` with
+  `int_eq:18`): `IntEqual` converts with `Underlying`, and `IsNumber`/`IsNumeric` retry on the
+  underlying value only when `strutil.ToString` fails, so a type with its own `String()` is still
+  checked by its text. Data of a defined type that these rules used to reject can now pass, for
+  example `Code("")` (`type Code string`) passes `int_eq:0` (see #418).
+- `IsInt` (`int`) for an unsigned value above `MaxInt64` could be converted to a negative number by
+  `StrictInt`, so `IsInt(uint64(math.MaxUint64), -1, 0)` returned true and `int:0` failed. A negative
+  converted value whose input is unsigned satisfies only a single minimum bound and fails a
+  min-max range now (see #417).
 - New built-in message locales `tr-TR` (`locales/trtr`) and `az-AZ` (`locales/azaz`) cover every
   key of the built-in messages, with the same format verbs and placeholders; see the locale
   packages for `Register` and `RegisterGlobal` (see #416).
