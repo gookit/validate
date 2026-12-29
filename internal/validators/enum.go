@@ -177,13 +177,33 @@ func enumUnsigned(u uint64) any {
 }
 
 func enumNumber(choice any) (any, error) {
+	// A fractional choice must not be truncated or rounded into a
+	// different integer by the conversion below.
+	if HasFraction(choice) {
+		return nil, reflectx.ErrConvertFail
+	}
 	rv := reflect.ValueOf(choice)
 	if rv.CanUint() && rv.Kind() != reflect.Uintptr {
 		return enumUnsigned(rv.Uint()), nil
 	}
-	if s, ok := choice.(string); ok {
+	// Defined signed and float types convert like their underlying types,
+	// as defined string and unsigned choices already do. A float choice
+	// only matches when it holds an integral value in int64 range, the
+	// same rule convEnumValue applies to the field value.
+	if rv.CanInt() {
+		return rv.Int(), nil
+	}
+	if rv.CanFloat() {
+		f := rv.Float()
+		if f == math.Trunc(f) && f >= -maxInt64AsFloat && f < maxInt64AsFloat {
+			return int64(f), nil
+		}
+		return nil, reflectx.ErrConvertFail
+	}
+	if rv.Kind() == reflect.String {
 		// Parse decimal rules exactly before mathutil falls back to float64.
-		s = strings.TrimSpace(s)
+		// A defined string type parses like a string.
+		s := strings.TrimSpace(rv.String())
 		n, err := strconv.ParseInt(s, 10, 64)
 		if err == nil {
 			return n, nil

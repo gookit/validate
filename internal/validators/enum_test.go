@@ -98,3 +98,30 @@ func TestEnumUnsignedRange(t *testing.T) {
 		})
 	}
 }
+
+func TestEnumNumericChoicesDefinedAndFractional(t *testing.T) {
+	type level int
+	type score float64
+	type label string
+
+	// Defined numeric choice types compare like their underlying types,
+	// as defined string and unsigned choices already do.
+	assert.True(t, Enum(fieldval.New("level", 1), []level{1, 2}))
+	assert.False(t, NotIn(fieldval.New("level", 1), []level{1, 2}))
+	assert.False(t, Enum(fieldval.New("level", 3), []level{1, 2}))
+	assert.True(t, NotIn(fieldval.New("level", 3), []level{1, 2}))
+	assert.True(t, Enum(fieldval.New("score", 1), []score{1, 2}))
+	assert.True(t, Enum(fieldval.New("n", 1), []label{"1", "2"}))
+
+	// A fractional choice is malformed: it must not be truncated (float)
+	// or rounded (string) into a different integer.
+	assert.False(t, Enum(fieldval.New("n", 1), []float64{1.5}))
+	assert.True(t, NotIn(fieldval.New("n", 1), []float64{1.5}))
+	assert.False(t, Enum(fieldval.New("n", 2), []string{"1.5"}))
+	assert.True(t, NotIn(fieldval.New("n", 2), []string{"1.5"}))
+	assert.False(t, Enum(fieldval.New("n", 1), []any{1, 1.5}))
+
+	// Integral float and string choices keep working.
+	assert.True(t, Enum(fieldval.New("n", 1), []float64{1}))
+	assert.True(t, Enum(fieldval.New("n", 1), []string{"1.0"}))
+}
