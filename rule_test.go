@@ -317,6 +317,18 @@ func TestValidation_StringRule_colonInArgs(t *testing.T) {
 		{"in:a:b,c", "a", false},
 		{"min_len : 3", "abc", true},
 		{"min_len : 3", "ab", false},
+		// the last char of the args can be a colon
+		{"startsWith:urn:", "urn:isbn", true},
+		{"startsWith:urn:", "urnfoo", false},
+		{"required|startsWith:urn:", "urnfoo", false},
+		{"startsWith:urn:|minLen:3", "urnfoo", false},
+		{`regexp:^[a-z]+:`, "abc", false},
+		{"endsWith::", "key:", true},
+		{"endsWith::", "key", false},
+		// a colon without args is still ignored
+		{"required:|:|minLen:3|", "abc", true},
+		{"required:|:|minLen:3|", "ab", false},
+		{":required:", "abc", true},
 	}
 	for _, tt := range tests {
 		v := New(map[string]any{"field": tt.val})

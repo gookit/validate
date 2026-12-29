@@ -177,18 +177,21 @@ func (v *Validation) StringRule(field, rule string, filterRule ...string) *Valid
 		return v
 	}
 
-	rules := splitRules(strings.Trim(rule, "|:"))
+	rules := splitRules(strings.TrimLeft(rule, "|:"))
 	for _, validator := range rules {
-		validator = strings.Trim(validator, ":")
+		// only trim the left, a colon at the end can be part of the args. eg "starts_with:urn:"
+		validator = strings.TrimLeft(validator, ":")
 		if validator == "" { // empty
 			continue
 		}
 
+		// only the first colon is a separator, the args may contain more. eg "regexp:^\d{2}:\d{2}$"
+		var argStr string
+		validator, argStr, _ = strings.Cut(validator, ":")
+		validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
+
 		// has args "min:12"
-		if strings.ContainsRune(validator, ':') {
-			// only the first colon is a separator, the args may contain more. eg "regexp:^\d{2}:\d{2}$"
-			validator, argStr, _ := strings.Cut(validator, ":")
-			validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
+		if argStr != "" {
 			realName := ValidatorName(validator)
 			switch realName {
 			// add default value for the field
