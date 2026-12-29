@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"reflect"
 	"strconv"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -158,12 +159,29 @@ func IntEqual(val any, wantVal int64) bool {
 	// mathutil.Int64 only knows the predeclared types, not eg. type Age int
 	val = ivalidators.Underlying(val)
 
-	// mathutil.Int64 cuts the fraction of a float and rounds a numeric string
-	if ivalidators.HasFraction(val) {
-		return false
+	switch v := val.(type) {
+	case float32, float64:
+		// IsEqual checks the range and the exact value before converting to int64.
+		return IsEqual(v, wantVal)
+	case string:
+		// A float64 round trip can lose a fraction or change an integer above 2^53.
+		s := strings.TrimSpace(v)
+		if s == "" {
+			break // keep mathutil.Int64's handling of empty strings
+		}
+		whole, frac, decimal := strings.Cut(s, ".")
+		if decimal {
+			if frac == "" || strings.Trim(frac, "0") != "" {
+				return false
+			}
+			if whole == "" || whole == "+" || whole == "-" {
+				return wantVal == 0 // .0, +.0, -.0
+			}
+		}
+		n, err := strconv.ParseInt(whole, 10, 64)
+		return err == nil && n == wantVal
 	}
 
-	// intVal, isInt := IntVal(val)
 	intVal, err := mathutil.Int64(val)
 	if err != nil {
 		return false

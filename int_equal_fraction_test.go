@@ -3,6 +3,7 @@ package validate
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
 	"testing"
 
@@ -82,4 +83,35 @@ func TestIntEqual_FractionalValue(t *testing.T) {
 	assert.False(t, IntEqual(nilNum, 18))
 	assert.True(t, IntEqual(json.Number("18"), 18))
 	assert.True(t, IntEqual(centAmount(1850), 1850))
+}
+
+// The string and float paths must not change the value to make it fit int64.
+func TestIntEqual_ExactValues(t *testing.T) {
+	for _, tt := range []struct {
+		val  any
+		want int64
+		ok   bool
+	}{
+		{"9007199254740993.0", 9007199254740993, true},
+		{"9007199254740993.0", 9007199254740992, false},
+		{"18.0000000000000001", 18, false},
+		{" -0018.00 ", -18, true},
+		{"+.0", 0, true},
+		{"18.", 18, false},
+		{"9223372036854775807.0", math.MaxInt64, true},
+		{"9223372036854775808", math.MinInt64, false},
+		{"-9223372036854775809", math.MinInt64, false},
+		{float64(math.MinInt64), math.MinInt64, true},
+		{float64(1 << 63), math.MinInt64, false},
+		{float32(1 << 63), math.MinInt64, false},
+		{math.NaN(), math.MinInt64, false},
+		{math.Inf(-1), math.MinInt64, false},
+	} {
+		rule := fmt.Sprintf("int_eq:%d", tt.want)
+		msg := fmt.Sprintf("%s on %T(%v)", rule, tt.val, tt.val)
+		assert.Eq(t, tt.ok, IntEqual(tt.val, tt.want), msg)
+		v := Map(map[string]any{"num": tt.val})
+		v.StringRule("num", rule)
+		assert.Eq(t, tt.ok, v.Validate(), msg)
+	}
 }
