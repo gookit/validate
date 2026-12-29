@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `IntEqual` (`int_eq`) checked fractions through `mathutil.Int64`, which converts a string through
+  `float64` and could lose low digits or round a fraction away: `9007199254740993.0` matched
+  `...992` and `18.0000000000000001` matched `18`. Strings now require a zero fraction and parse the
+  whole part with `strconv.ParseInt`; float32/float64 inputs use `IsEqual`, so NaN, infinity and
+  out-of-range floats are rejected exactly (see #429).
+- `DNSName`/`IsDNSName` allowed a trailing `_` after the final label as an optional suffix outside the
+  label pattern, so a 64-byte final label ending in `_` passed. Only the root dot is optional outside
+  the label now, and trailing underscores count toward the 63-byte label limit (see #428).
 - `enum` and `notIn` accept choices of defined numeric and string types (`type Level int`, `type
   Score float64`, `type Label string`) and compare them by their underlying type, while a fractional
   float or numeric-string choice (`[]float64{1.5}`, `[]string{"1.5"}`) is rejected instead of being
