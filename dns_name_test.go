@@ -19,6 +19,12 @@ func TestIsDNSNameLength(t *testing.T) {
 		{"254 characters with a trailing dot", strings.Repeat("a.", 127), true},
 		{"253 characters of long labels", strings.Repeat(label63+".", 3) + strings.Repeat("b", 61), true},
 		{"short name", "example.com", true},
+		{"63-byte label ending in underscore", strings.Repeat("a", 62) + "_", true},
+		{"63-byte label ending in underscore with root dot", strings.Repeat("a", 62) + "_.", true},
+
+		{"64-byte label ending in underscore", label63 + "_", false},
+		{"64-byte final label ending in underscore", "example." + label63 + "_", false},
+		{"64-byte final label ending in underscore with root dot", "example." + label63 + "_.", false},
 
 		{"254 characters", strings.Repeat("a.", 126) + "ab", false},
 		{"255 characters with a trailing dot", strings.Repeat("a.", 126) + "ab.", false},
