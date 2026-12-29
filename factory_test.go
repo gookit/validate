@@ -256,3 +256,67 @@ func BenchmarkFactoryStructReuse(b *testing.B) {
 		v.Release()
 	}
 }
+
+func formTranslator() *Translator {
+	tr := NewTranslator()
+	tr.AddFieldMap(MS{"email": "contact_email"})
+	tr.AddLabelMap(MS{"email": "Work email"})
+	tr.AddMessage("email.required", "Please enter {field}")
+	return tr
+}
+
+func TestFactory_WithTrans(t *testing.T) {
+	const want = "Please enter Work email"
+	for _, mode := range []string{"ValidateR", "Release", "unpooled"} {
+		t.Run(mode, func(t *testing.T) {
+			f := NewFactory()
+			first, tr := formTranslator(), formTranslator()
+			for i := 1; i <= 2; i++ {
+				data := M{"email": ""}
+				var v *Validation
+				if mode == "unpooled" {
+					v = Map(data)
+				} else {
+					v = f.Map(data)
+				}
+				if mode == "Release" {
+					v.WithTrans(first)
+				}
+				v.WithTrans(tr).StringRule("email", "required")
+				if v.Trans() != tr {
+					t.Fatal("WithTrans did not install the supplied translator")
+				}
+
+				var msg string
+				if mode == "ValidateR" {
+					r := v.ValidateR()
+					t.Logf("call %d: %#v", i, r.Errors)
+					msg = r.Errors["contact_email"]["required"]
+				} else {
+					v.Validate()
+					t.Logf("call %d: %#v", i, v.Errors)
+					msg = v.Errors["contact_email"]["required"]
+					v.Release()
+				}
+				if msg != want {
+					t.Errorf("call %d: contact_email.required = %q, want %q", i, msg, want)
+				}
+				for _, supplied := range []*Translator{first, tr} {
+					if supplied.FieldName("email") != "contact_email" || supplied.LabelName("email") != "Work email" ||
+						supplied.Message("required", "email") != want {
+						t.Errorf("call %d: translator changed: fields=%v labels=%v message=%q", i,
+							supplied.FieldMap(), supplied.LabelMap(), supplied.Message("required", "email"))
+					}
+				}
+			}
+			if mode != "unpooled" {
+				next := f.Map(M{})
+				defer next.Release()
+				d := next.Trans()
+				if d == first || d == tr || len(d.FieldMap()) != 0 || len(d.LabelMap()) != 0 || d.HasMessage("email.required") {
+					t.Error("expected a clean, independent factory translator")
+				}
+			}
+		})
+	}
+}
