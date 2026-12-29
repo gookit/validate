@@ -258,6 +258,24 @@ func TestAllocsTranslator(t *testing.T) {
 	assert.Equal(t, "name custom required", tr.Message("required", "name"))
 }
 
+// Every {field} of a message is replaced, whether or not the rule has arguments.
+func TestMessageRepeatedField(t *testing.T) {
+	is := assert.New(t)
+
+	v := Map(M{"name": "", "nick": "ab"})
+	v.StopOnError = false
+	v.StringRule("name", "required")
+	v.StringRule("nick", "minLen:6")
+	v.AddMessages(MS{
+		"required": "{field} is missing, please enter {field}",
+		"minLen":   "{field} is too short, {field} needs {args0} characters",
+	})
+
+	is.False(v.Validate())
+	is.Equal("name is missing, please enter name", v.Errors.FieldOne("name"))
+	is.Equal("nick is too short, nick needs 6 characters", v.Errors.FieldOne("nick"))
+}
+
 func TestFieldMessageOverridesVariadicBuiltin(t *testing.T) {
 	is := assert.New(t)
 

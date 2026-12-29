@@ -589,7 +589,7 @@ func (t *Translator) format(errMsg, field string, args []any) string {
 		// replace message vars
 		errMsg = strings.NewReplacer(msgArgs...).Replace(errMsg)
 	} else {
-		errMsg = strings.Replace(errMsg, "{field}", field, 1)
+		errMsg = strings.ReplaceAll(errMsg, "{field}", field)
 	}
 
 	return errMsg
