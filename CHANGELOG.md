@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- `enum` and `notIn` accept choices of defined numeric and string types (`type Level int`, `type
+  Score float64`, `type Label string`) and compare them by their underlying type, while a fractional
+  float or numeric-string choice (`[]float64{1.5}`, `[]string{"1.5"}`) is rejected instead of being
+  truncated or rounded; integral float and `"1.0"` string choices keep working (see #427).
+- `Val` and `Var` split their rule string with the same `splitRules` helper as `StringRule`, so `\|`
+  is a literal pipe rather than a rule separator in `Val("a", "regex:^(a\|b)$")` and `Var` too
+  (see #426).
+- `IsEqual`, `eq`/`ne` and `eq_field`/`ne_field` compare an integer with a float by value now: `5.5`
+  does not equal `5`, JSON `5` (`float64`) equals `5`, and a large integer that a float cannot hold
+  does not equal the rounded float (see #425).
+- A message using `{field}` more than once replaces every occurrence when the rule has no arguments,
+  like messages with arguments already did: `name is missing, please enter name` (see #424).
+- Writing an integer to a string field in `StructData.Set` converts it to its decimal number now
+  instead of `reflect.Value.Convert` treating it as a code point (`65` became `"A"`, now `"65"`).
+  This also makes `filter:"trim|int"` on a string field write `"65"` (see #423).
 - Scene matching walks the dots of a field path directly to look up ancestor paths instead of
   splitting the field and joining the parts again; the matching result does not change
   (see #422).
