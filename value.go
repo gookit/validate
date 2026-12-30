@@ -82,8 +82,8 @@ func Val(val any, rule string) error {
 			case "regexp":
 				// v.AddRule(field, validator, argStr)
 				r = buildRule(field, validator, realName, []any{argStr})
-				// some special validator. need merge args to one.
-			case "enum", "notIn":
+				// some special validator. need merge args to one, as in StringRule().
+			case "enum", "notIn", "rule_one_of":
 				arg := parseArgString(argStr)
 				// ev.AddRule(field, validator, arg)
 				r = buildRule(field, validator, realName, []any{arg})
