@@ -37,6 +37,8 @@ type Validation struct {
 	// opt-in Factory (see factory.go). nil for the default New/Struct/Map path,
 	// so Release() is a no-op there. Set by Factory.* and cleared on Release().
 	pool *sync.Pool
+	// poolTrans holds the original translator while WithTrans borrows a caller's.
+	poolTrans *Translator
 
 	// source input data
 	data DataFace
@@ -312,6 +314,9 @@ func (v *Validation) resetForReuse() {
 	// --- translator: reset custom messages/labels/field-map back to empty.
 	// Clear in place (matches Translator.Reset semantics: messages=nil custom
 	// only, label/field maps emptied) to avoid 2 map allocs per reuse. ---
+	if v.poolTrans != nil {
+		v.trans, v.poolTrans = v.poolTrans, nil
+	}
 	clear(v.trans.messages)
 	v.trans.messages = nil
 	clear(v.trans.labelMap)
@@ -337,6 +342,9 @@ func (v *Validation) WithSelf(fn func(v *Validation)) *Validation {
 
 // WithTrans with a custom translator
 func (v *Validation) WithTrans(trans *Translator) *Validation {
+	if v.pool != nil && v.poolTrans == nil && trans != v.trans {
+		v.poolTrans = v.trans
+	}
 	v.trans = trans
 	return v
 }
