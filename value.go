@@ -43,7 +43,7 @@ func Val(val any, rule string) error {
 	}
 
 	field := DefaultFieldName
-	rules := splitRules(strings.Trim(rule, "|:"))
+	rules := splitRules(strings.TrimLeft(rule, "|:"))
 
 	// Val 入参 val 本就是 any → New 急构造载体(srcSet=true),valueValidate 改吃载体。
 	fv := fieldval.New(field, val)
@@ -65,17 +65,19 @@ func Val(val any, rule string) error {
 	var r *Rule
 	var realName string
 	for _, validator := range rules {
-		validator = strings.Trim(validator, ":")
+		// only trim the left, a colon at the end can be part of the args. eg "starts_with:urn:"
+		validator = strings.TrimLeft(validator, ":")
 		if validator == "" {
 			continue
 		}
 
+		// only the first colon is a separator, the args may contain more.
+		var argStr string
+		validator, argStr, _ = strings.Cut(validator, ":")
+		validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
+
 		// validator has args. eg: "min:12"
-		if strings.ContainsRune(validator, ':') {
-			// only the first colon is a separator, the args may contain more.
-			var argStr string
-			validator, argStr, _ = strings.Cut(validator, ":")
-			validator, argStr = strings.TrimSpace(validator), strings.TrimSpace(argStr)
+		if argStr != "" {
 			realName = ValidatorName(validator)
 			switch realName {
 			// eg 'regex:\d{4,6}' dont need split args. args is "\d{4,6}"
