@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `StringRule` and `Val` trimmed colons from both ends of a rule and dropped the trailing colon of
+  its arguments, so a rule such as `startsWith:urn:` or `regexp:^[a-z]+:` lost part of the argument.
+  Only leading colons are trimmed and only the first colon separates the rule name from the arguments
+  now (see #431).
+- Resetting a pooled `Validation` cleared the custom translator supplied through `WithTrans`, so
+  later uses of that caller-owned translator lost its messages and labels. The factory's own
+  translator is restored on reset and the caller's translator is left intact (see #430).
 - `IntEqual` (`int_eq`) checked fractions through `mathutil.Int64`, which converts a string through
   `float64` and could lose low digits or round a fraction away: `9007199254740993.0` matched
   `...992` and `18.0000000000000001` matched `18`. Strings now require a zero fraction and parse the
