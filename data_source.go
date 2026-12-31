@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"mime/multipart"
 	"net/http"
 	"net/url"
@@ -698,6 +699,10 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 	}
 
 	if rftVal.Type().ConvertibleTo(fv.Type()) {
+		// - Convert() wraps a number that does not fit the field type: 300 => int8(44)
+		if !numberFits(rftVal, fv) {
+			return nil, fmt.Errorf("value overflow %s. val: %v", fv.Kind(), val)
+		}
 		fv.Set(rftVal.Convert(fv.Type()))
 		return val, nil
 	}
@@ -716,6 +721,44 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 		newVal = newRv.Interface()
 	}
 	return
+}
+
+// numberFits reports whether the number src can be stored in dst without wrapping around.
+// The fraction of a float is not checked, it is cut when dst is an integer. A src or dst
+// that is not a number always fits.
+func numberFits(src, dst reflect.Value) bool {
+	switch {
+	case src.CanInt():
+		n := src.Int()
+		if dst.CanInt() {
+			return !dst.OverflowInt(n)
+		}
+		if dst.CanUint() {
+			return n >= 0 && !dst.OverflowUint(uint64(n))
+		}
+	case src.CanUint():
+		n := src.Uint()
+		if dst.CanInt() {
+			return n <= math.MaxInt64 && !dst.OverflowInt(int64(n))
+		}
+		if dst.CanUint() {
+			return !dst.OverflowUint(n)
+		}
+	case src.CanFloat():
+		f := src.Float()
+		if dst.CanFloat() {
+			return !dst.OverflowFloat(f)
+		}
+		// NaN is in no range, so it does not fit an integer
+		f = math.Trunc(f)
+		if dst.CanInt() {
+			return f >= -(1<<63) && f < 1<<63 && !dst.OverflowInt(int64(f))
+		}
+		if dst.CanUint() {
+			return f >= 0 && f < 1<<64 && !dst.OverflowUint(uint64(f))
+		}
+	}
+	return true
 }
 
 // FuncValue get func value in the src struct
