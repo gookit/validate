@@ -63,10 +63,14 @@ func IsDNSName(s string) bool {
 // HasURLSchema string.
 func HasURLSchema(s string) bool { return s != "" && rxURLSchema.MatchString(s) }
 
-// IsFullURL string.
+// IsFullURL string. The host may be a domain name, an IPv4 address, or a
+// bracketed IPv6 literal such as "http://[::1]:8080/x".
 func IsFullURL(s string) bool {
-	if s == "" || !rxFullURL.MatchString(s) {
+	if s == "" {
 		return false
+	}
+	if !rxFullURL.MatchString(s) {
+		return isFullURLIPv6(s)
 	}
 
 	// The pattern bounds the port to five digits but not its value, so
@@ -84,6 +88,53 @@ func IsFullURL(s string) bool {
 	}
 
 	return IsDNSName(authority)
+}
+
+// isFullURLIPv6 handles the bracketed IPv6 literal host that rxFullURL does
+// not cover. The address itself is checked with net.ParseIP rather than a
+// pattern, so forms like "[12345::]" or "[::ffff:999.1.1.1]" are rejected;
+// zone identifiers ("[fe80::1%25eth0]") are not accepted either.
+func isFullURLIPv6(s string) bool {
+	i := strings.Index(s, "://")
+	if i < 0 {
+		return false
+	}
+	switch strings.ToLower(s[:i]) {
+	case "ftp", "tcp", "udp", "ws", "wss", "http", "https":
+	default:
+		return false
+	}
+
+	authority := s[i+3:]
+	if j := strings.IndexAny(authority, "/?#"); j >= 0 {
+		if strings.ContainsAny(authority[j:], " \t\r\n\f\v") {
+			return false
+		}
+		authority = authority[:j]
+	}
+	if !strings.HasPrefix(authority, "[") {
+		return false
+	}
+	end := strings.IndexByte(authority, ']')
+	if end < 0 {
+		return false
+	}
+	if rest := authority[end+1:]; rest != "" {
+		if len(rest) < 2 || len(rest) > 6 || rest[0] != ':' {
+			return false
+		}
+		for _, c := range rest[1:] {
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+		port, err := strconv.Atoi(rest[1:])
+		if err != nil || port > 65535 {
+			return false
+		}
+	}
+	ip := authority[1:end]
+	return strings.Contains(ip, ":") && net.ParseIP(ip) != nil
 }
 
 // IsURL string. This is a loose URI-reference check (relative refs, paths and

@@ -640,6 +640,9 @@ func TestIsFullURL(t *testing.T) {
 		"http://192.168.0.1/path",
 		"http://255.255.255.255:65535/x",
 		"http://a.com:08080/x",
+		"http://[::1]/x",
+		"https://[2001:db8::1]:8443/x?q=1",
+		"http://[::ffff:192.168.0.1]/x",
 	}
 	for _, str := range okTests {
 		is.True(IsFullURL(str), str)
@@ -658,6 +661,10 @@ func TestIsFullURL(t *testing.T) {
 		"http://1.2.3.256/",
 		"http://a.com:65536/",
 		"http://a.com:99999/x",
+		"http://[::1]:65536/x",
+		"http://[12345::]/x",
+		"http://[::ffff:999.1.1.1]/x",
+		"http://[fe80::1%25eth0]/x",
 	}
 	for _, str := range failTests {
 		is.False(IsFullURL(str))
