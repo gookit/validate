@@ -155,3 +155,30 @@ func TestTypedNilPointer_Validate(t *testing.T) {
 		assert.True(t, v.Errors.HasField("num"))
 	})
 }
+
+func TestStruct_NilElementInSliceArrayAndMap(t *testing.T) {
+	type Item struct {
+		Name string `validate:"required"`
+	}
+	type Order struct {
+		List  []*Item          `validate:"required"`
+		Array [2]*Item         `validate:"required"`
+		ByKey map[string]*Item `validate:"required"`
+		Any   []any            `validate:"required"`
+	}
+
+	o := &Order{
+		List:  []*Item{nil, {Name: "a"}},
+		Array: [2]*Item{nil, {Name: "b"}},
+		ByKey: map[string]*Item{"x": nil, "y": {Name: "c"}},
+		Any:   []any{nil},
+	}
+	v := Struct(o)
+	assert.True(t, v.Validate(), v.Errors.String())
+
+	// the elements after a nil one are still validated
+	o.List[1].Name = ""
+	v = Struct(o)
+	assert.False(t, v.Validate())
+	assert.StrContains(t, v.Errors.String(), "List.1.Name")
+}
