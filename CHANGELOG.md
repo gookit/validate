@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `StructData.Set` converted numbers with `reflect.Value.Convert`, so a value outside the field's
+  range wrapped around (`300` became `int8(44)`). A number that does not fit the integer or float
+  field type is rejected with a `value overflow` error now, including filters writing a value back
+  (see #433).
+- `Val` passed each `rule_one_of` argument separately, so a rule such as `rule_one_of:ip,cidr`
+  panicked with a parameter count mismatch while the same rule worked in `StringRule` and struct
+  tags. `Val` parses `rule_one_of` arguments like `enum`/`notIn` now (see #432).
 - `StringRule` and `Val` trimmed colons from both ends of a rule and dropped the trailing colon of
   its arguments, so a rule such as `startsWith:urn:` or `regexp:^[a-z]+:` lost part of the argument.
   Only leading colons are trimmed and only the first colon separates the rule name from the arguments
