@@ -677,6 +677,23 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 		d.fieldValues[field] = fv
 	}
 
+	// nil or a nil pointer has no value to convert, reset the field to its zero value.
+	rftVal := reflectx.RemoveValuePtr(reflect.ValueOf(val))
+	if !rftVal.IsValid() {
+		// - fv is the pointed value for a pointer field that was just initialized
+		if d.fieldNames[field] == fieldAtTopStruct {
+			fv = d.value.FieldByName(field)
+		}
+		if !fv.CanSet() {
+			return nil, ErrUnaddressableField
+		}
+
+		fv.SetZero()
+		// - a pointer field is nil now, the next Set() must initialize it again
+		delete(d.fieldValues, field)
+		return
+	}
+
 	// check whether the value of v can be changed.
 	fv = reflectx.RemoveValuePtr(fv)
 	if !fv.CanSet() {
@@ -685,7 +702,6 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 
 	// Notice: need convert value type
 	// - check whether you can direct convert type
-	rftVal := reflectx.RemoveValuePtr(reflect.ValueOf(val))
 	// - an integer is written as number, Convert() would use it as a code point: 65 => "A"
 	if fv.Kind() == reflect.String {
 		if rftVal.CanInt() {
