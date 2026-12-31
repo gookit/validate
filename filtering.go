@@ -87,7 +87,7 @@ func (v *Validation) FilterFuncValue(name string) reflect.Value {
 //	v.FilterRule("age", "int")
 func (v *Validation) FilterRule(field string, rule string) *FilterRule {
 	rule = strings.TrimSpace(rule)
-	rules := stringSplit(strings.Trim(rule, "|:"), "|")
+	rules := stringSplit(strings.TrimLeft(rule, "|:"), "|")
 	fields := stringSplit(field, ",")
 
 	if len(fields) == 0 || len(rules) == 0 {
@@ -138,6 +138,12 @@ func newFilterRule(fields []string) *FilterRule {
 //	r.AddFilters("int", "str2arr:,")
 func (r *FilterRule) AddFilters(filters ...string) *FilterRule {
 	for _, filterName := range filters {
+		// only trim the left, a colon at the end can be part of the args. eg "str2arr::"
+		filterName = strings.TrimLeft(filterName, ":")
+		if filterName == "" { // empty
+			continue
+		}
+
 		pos := strings.IndexRune(filterName, ':')
 		if pos > 0 { // has filter args
 			name := filterName[:pos]
