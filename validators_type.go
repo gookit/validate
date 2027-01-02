@@ -14,9 +14,10 @@ import (
  * region global: type validators
  *************************************************************/
 
-// IsUint check, allow: intX, uintX, string
+// IsUint check, allow: intX, uintX, string, and a float holding an integral value: a JSON
+// number decodes into a float64.
 func IsUint(val any) bool {
-	switch typVal := ivalidators.Underlying(val).(type) {
+	switch typVal := ivalidators.IntegralFloat(ivalidators.Underlying(val)).(type) {
 	case int:
 		return typVal >= 0
 	case int8:
@@ -121,7 +122,8 @@ func IsMap(val any) (ok bool) {
 	return rv.Kind() == reflect.Map
 }
 
-// IsInt check, and support length check
+// IsInt check, and support length check. A float holding an integral value is accepted too: a
+// JSON number decodes into a float64.
 func IsInt(val any, minAndMax ...int64) (ok bool) {
 	return ivalidators.IsInt(fieldval.New("", val), minAndMax...)
 }

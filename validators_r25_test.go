@@ -48,7 +48,7 @@ func r25Matrix() []any {
 		// uints
 		uint(1), uint8(2), uint16(3), uint32(4), uint64(5), myUint(6),
 		// floats
-		1.5, float32(2.5),
+		1.5, float32(2.5), 5.0, -5.0, float32(5),
 		// strings
 		"true", "1", "abc", "", "-5", "18446744073709551615", // last > int64 max, uint range edge
 		myStr("true"), myStr("abc"),

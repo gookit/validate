@@ -16,13 +16,13 @@ import (
 // 在调 public 前已对值做一次 RealV 预解引用(单层非空指针),public 函数随后再做各自的
 // indirection。下面每个实现都复现「RealV 预解引用 + 函数自身 indirection」组合。
 
-// IsUint check, allow: intX, uintX, string. RV 版。
+// IsUint check, allow: intX, uintX, string, and a float holding an integral value. RV 版。
 //
 // public 无 indirection,对 fl.RealV().Interface() 直接做 type-switch。RealV 已完成
 // reflect.Call 路径的那一次预解引用,这里不再二次解引用 —— 与 public(RealV().Interface())
 // 逐分支一致。命名类型(type MyInt int)先经 Underlying 转为其底层类型。
 func IsUint(fl *fieldval.FieldValue) bool {
-	switch typVal := Underlying(fl.RealV().Interface()).(type) {
+	switch typVal := IntegralFloat(Underlying(fl.RealV().Interface())).(type) {
 	case int:
 		return typVal >= 0
 	case int8:
