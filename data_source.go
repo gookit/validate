@@ -713,6 +713,9 @@ func (d *StructData) Set(field string, val any) (newVal any, err error) {
 		return nil, err1
 	}
 
+	// - the new value has a basic type, it is not assignable to a defined type: int64 => time.Duration
+	newRv = newRv.Convert(fv.Type())
+
 	// update field value
 	fv.Set(newRv)
 
