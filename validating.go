@@ -1138,7 +1138,7 @@ func convertRuleArgs(fm *funcMeta, field string, args []any, addNum int) error {
 		}
 
 		// can auto convert type.
-		if av.Type().ConvertibleTo(argIType) {
+		if av.Type().ConvertibleTo(argIType) && !(wantKind == reflect.String && (av.CanInt() || av.CanUint())) {
 			args[i] = av.Convert(argIType).Interface()
 		} else if nVal, err := reflectx.ConvTypeByBaseKind(args[i], wantKind); err == nil && nVal != nil { // manual converted
 			args[i] = nVal
