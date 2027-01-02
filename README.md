@@ -862,9 +862,9 @@ validator/aliases | description
 `requiredWithout`  | `required_without:foo,bar,...` The field under validation must be present and not empty only when any of the other specified fields are not present.
 `requiredWithoutAll`  | `required_without_all:foo,bar,...` The field under validation must be present and not empty only when all of the other specified fields are not present. 
 `-/safe`  | The field values are safe and do not require validation
-`int/integer/isInt`  | Check value is `intX` `uintX` type, And support size checking. eg: `"int"` `"int:2"` `"int:2,12"`
+`int/integer/isInt`  | Check value is `intX` `uintX` type, And support size checking. eg: `"int"` `"int:2"` `"int:2,12"`. A JSON number (`float64`) passes when it has no fraction, like `5`.
 `intStr/intString/isIntString`  | Check value is an integer number string(allow leading sign `+`/`-`). eg: `"10"` `"-10"`
-`uint/isUint`  |  Check value is uint(`uintX`) type, `value >= 0`
+`uint/isUint`  |  Check value is uint(`uintX`) type, `value >= 0`. A JSON number (`float64`) passes when it has no fraction, like `5`.
 `bool/isBool`  |  Check value is bool string(`true`: "1", "on", "yes", "true", `false`: "0", "off", "no", "false").
 `string/isString`  |  Check value is string type.
 `float/isFloat`  |  Check value is float(`floatX`) type

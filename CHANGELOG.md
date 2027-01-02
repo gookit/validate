@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `int` and `uint` (`IsInt`, `IsUint`) accept a float without a fraction now: a JSON number decodes
+  into a `float64`, so `{"age": 5}` failed `int`, `int:1,9` and `uint` unless an `int` filter was
+  added. The size bounds of `int` apply to it as well. A float with a fraction, or
+  outside the `int64` range, is still rejected.
 - `StructData.Set` converted numbers with `reflect.Value.Convert`, so a value outside the field's
   range wrapped around (`300` became `int8(44)`). A number that does not fit the integer or float
   field type is rejected with a `value overflow` error now, including filters writing a value back

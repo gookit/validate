@@ -787,9 +787,9 @@ func main()  {
 `required_without/requiredWithout`  | `required_without:foo,bar,...` 在其他指定任一字段不出现时，验证的字段才必须存在且不为空
 `required_without_all/requiredWithoutAll`  | `required_without_all:foo,bar,...` 只有在其他指定字段全部不出现时，验证的字段才必须存在且不为空 
 `-/safe`  | 标记当前字段是安全的，无需验证
-`int/integer/isInt`  | 检查值是 `intX` `uintX` 类型，同时支持大小检查 `"int"` `"int:2"` `"int:2,12"`
+`int/integer/isInt`  | 检查值是 `intX` `uintX` 类型，同时支持大小检查 `"int"` `"int:2"` `"int:2,12"`。没有小数部分的 JSON 数字(`float64`，如 `5`)也可以通过
 `intStr/intString/isIntString`  | 检查值是整数数字字符串(允许前导符号 `+`/`-`)。例如 `"10"` `"-10"`
-`uint/isUint`  |  检查值是 `uintX` 类型(`value >= 0`)
+`uint/isUint`  |  检查值是 `uintX` 类型(`value >= 0`)。没有小数部分的 JSON 数字(`float64`，如 `5`)也可以通过
 `bool/isBool`  |  检查值是布尔字符串(`true`: "1", "on", "yes", "true", `false`: "0", "off", "no", "false").
 `string/isString`  |  检查值是字符串类型，同时支持长度检查 `"string"` `"string:2"` `"string:2,12"`
 `float/isFloat`  |  检查值是 float(`floatX`) 类型
