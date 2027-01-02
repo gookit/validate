@@ -443,6 +443,10 @@ func (d *StructData) parseRulesFromTag(v *Validation) {
 
 					for j := 0; j < fValue.Len(); j++ {
 						elemValue := reflectx.RemoveValuePtr(fValue.Index(j))
+						// a nil element has no fields to collect rules from
+						if !elemValue.IsValid() {
+							continue
+						}
 						elemType := removeTypePtr(elemValue.Type())
 
 						arrayName := fmt.Sprintf("%s.%d", name, j)
@@ -465,6 +469,9 @@ func (d *StructData) parseRulesFromTag(v *Validation) {
 					for _, key := range fValue.MapKeys() {
 						key = reflectx.RemoveValuePtr(key)
 						elemValue := reflectx.RemoveValuePtr(fValue.MapIndex(key))
+						if !elemValue.IsValid() {
+							continue
+						}
 						elemType := removeTypePtr(elemValue.Type())
 
 						format := "%s."
