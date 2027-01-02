@@ -274,7 +274,16 @@ func (v *Validation) RuleOneOf(val any, rules any) bool {
 		}
 
 		// 在同一个值上调用子校验器, 任一返回 true 即整体通过。
-		if callValidator(v, fm, "", val, nil, 1, nil) {
+		subVal := val
+		if !strings.HasPrefix(realName, RuleRequired) {
+			valArgKind, valKind := fm.fv.Type().In(0).Kind(), reflect.ValueOf(val).Kind()
+			if valArgKind != reflect.Interface && valArgKind != valKind {
+				if subVal, ok = convValAsFuncValArgType(fm.name, valArgKind, valKind, val); !ok {
+					continue
+				}
+			}
+		}
+		if callValidator(v, fm, "", subVal, nil, 1, nil) {
 			return true
 		}
 	}
