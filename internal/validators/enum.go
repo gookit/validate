@@ -111,15 +111,16 @@ func eachBasicValue(fl *fieldval.FieldValue, fn func(v any) bool) bool {
 // converted as well, because a JSON number decodes into a float64: `in:1,2` accepts [1]
 // but rejects [1.5]. Any other value cannot be compared and reports the conversion error.
 func convEnumValue(rv reflect.Value) (any, error) {
-	if n := reflect.Indirect(rv); n.CanUint() && n.Kind() != reflect.Uintptr {
+	n := reflect.Indirect(rv)
+	if n.CanUint() && n.Kind() != reflect.Uintptr {
 		return enumUnsigned(n.Uint()), nil
 	}
 	if v, err := reflectx.ConvToBasicTypeRV(rv); err == nil {
 		return v, nil
 	}
 
-	if kind := rv.Kind(); kind == reflect.Float32 || kind == reflect.Float64 {
-		f := rv.Float()
+	if n.CanFloat() {
+		f := n.Float()
 		// 2^63 is not representable as an int64, so the upper bound is exclusive.
 		if f == math.Trunc(f) && f >= -maxInt64AsFloat && f < maxInt64AsFloat {
 			return int64(f), nil

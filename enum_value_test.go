@@ -45,6 +45,30 @@ func TestEnumRule_floatValue(t *testing.T) {
 	assert.False(t, v.Validate())
 }
 
+func TestEnumRule_floatPointer(t *testing.T) {
+	type form struct {
+		Scale *float64 `validate:"in:1,2"`
+	}
+	for _, tt := range []struct {
+		name  string
+		value float64
+		in    bool
+		notIn bool
+	}{
+		{"member", 1, true, false},
+		{"outside", 3, false, true},
+		{"fraction", 1.5, false, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			scale := float32(tt.value)
+			value := tt.value
+			assert.Eq(t, tt.in, validate.Enum(&scale, []int{1, 2}))
+			assert.Eq(t, tt.notIn, validate.NotIn(&scale, []int{1, 2}))
+			assert.Eq(t, tt.in, validate.Struct(&form{Scale: &value}).Validate())
+		})
+	}
+}
+
 // TestEnumRule_mapElement: an unsupported map inside a slice reports the type error, the
 // same way a map field does, instead of "value must be in the enum [...]".
 func TestEnumRule_mapElement(t *testing.T) {
