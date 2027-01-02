@@ -3,6 +3,7 @@ package validate
 import (
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/gookit/goutil/errorx"
@@ -164,4 +165,52 @@ func TestFilterRule_Apply_error(t *testing.T) {
 	err := v.Errors.OneError()
 	assert.Err(t, err)
 	assert.ErrMsg(t, err, "testField: mock error, val: testValue")
+}
+
+func TestFilterRule_colonInArgs(t *testing.T) {
+	tests := []struct {
+		rule string
+		val  string
+		want any
+	}{
+		// the last char of the args can be a colon
+		{"trimRight::", "Name:", "Name"},
+		{"trim|trimRight::", " Name: ", "Name"},
+		{"trimRight::|upper", "Name:", "NAME"},
+		{"str2arr::", "a:b:c", []string{"a", "b", "c"}},
+		{"cutPrefix:urn:", "urn:isbn:1", "isbn:1"},
+		// a colon without args is still ignored
+		{"trim:", " a ", "a"},
+		{"trim|:", " a ", "a"},
+		{"int|:", "12", 12},
+		{":trim:|:|upper|", " a ", "A"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.rule, func(t *testing.T) {
+			v := New(map[string]any{"field": tt.val})
+			v.AddFilter("cutPrefix", strings.TrimPrefix)
+			v.FilterRule("field", tt.rule)
+
+			r := v.ValidateR()
+			assert.True(t, r.IsOK())
+			assert.Eq(t, tt.want, r.Filtered("field"))
+		})
+	}
+}
+
+func TestFilterRule_colonInTagArgs(t *testing.T) {
+	u := &struct {
+		Label string `filter:"trimRight::"`
+	}{"Name:"}
+
+	assert.True(t, New(u).Validate())
+	assert.Eq(t, "Name", u.Label)
+}
+
+func TestFilterRule_onlySeparators(t *testing.T) {
+	for _, rule := range []string{":", "::", "|:|"} {
+		assert.Panics(t, func() {
+			New(map[string]any{"field": "a"}).FilterRule("field", rule)
+		})
+	}
 }
