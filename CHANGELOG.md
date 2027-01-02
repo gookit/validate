@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `StructData.Set` did not handle a filter result of `nil` for a non-nilable field: the conversion failed with a type error and a pointer field could panic. A nil or nil pointer resets the field to its zero value now and clears the cached pointer, so a later `Set` initializes it again (see #441).
+- `FilterRule`/`AddFilters` trimmed colons from both ends of each filter rule, so an argument ending with a colon (`trimRight::`, `str2arr::`, `cutPrefix:urn:`) lost the colon and `str2arr` split on nothing. Only leading colons are trimmed now (see #440).
+- `StructData.Set` (the manual conversion path) wrote a basic value into a defined type field without converting it, so setting a string or float into `time.Duration` or `type Status int` panicked with `reflect.Set: value of type ... is not assignable to type ...`. The value is converted to the field type now (see #439).
+- `IsFullURL` only accepted domain and IPv4 hosts, so a bracketed IPv6 literal URL (`http://[::1]:8080/x`) failed. The IPv6 literal host is validated with `net.ParseIP` and the port rule now (see #438).
+- Collecting struct tag rules from a slice, array or map of pointers walked nil elements, which could panic on `Type`. Nil elements are skipped while the other elements are still validated (see #437).
+- `enum`/`not_in` dereferenced the field through `reflect.Indirect` for unsigned integers but checked `rv.Kind()` for floats, so a `*float64` field was not compared as a number. The dereferenced value is used for floats too (see #436).
+- `IsNumber`/`IsNumeric`/`IsStringNumber` used a regexp for the ASCII digit check; they scan the string with the shared digit check now (see #435).
 - `StructData.Set` converted numbers with `reflect.Value.Convert`, so a value outside the field's
   range wrapped around (`300` became `int8(44)`). A number that does not fit the integer or float
   field type is rejected with a `value overflow` error now, including filters writing a value back
