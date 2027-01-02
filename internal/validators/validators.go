@@ -67,8 +67,9 @@ func compareAny(srcVal, dstVal any, op string) bool {
 // valueCompare reuses fl's cached RV() to avoid the second reflect.ValueOf done
 // inside reflectx.ValueCompare's IndirectValue. The pointer-deref / string
 // branch / numeric branch semantics are kept byte-for-byte identical to
-// reflectx.ValueCompare, except for an integer value with a fractional bound and
-// for a value of a defined type, which is compared as its underlying type.
+// reflectx.ValueCompare, except for an integer value with a fractional bound, for
+// a float32 value with a string bound, and for a value of a defined type, which is
+// compared as its underlying type.
 func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	rv := fl.RV()
 	if mayBeDefined(rv.Type()) {
@@ -78,6 +79,14 @@ func valueCompare(fl *fieldval.FieldValue, dstVal any, op string) bool {
 	case nil, string, int, int64, float64: // the common bounds, skip the reflection
 	default:
 		dstVal = underlyingBound(dstVal)
+	}
+
+	// parse a string bound with the precision of a float32 value, like the eq rule
+	// does, so a float32 0.3 is within "max:0.3"
+	if s, ok := dstVal.(string); ok && isFloat32(rv) {
+		if f, err := strconv.ParseFloat(strings.TrimSpace(s), 32); err == nil {
+			dstVal = f
+		}
 	}
 
 	if isLargeUint(rv) || isLargeBound(dstVal) {
@@ -206,6 +215,14 @@ func predeclaredType(k reflect.Kind) reflect.Type {
 		return uint64Type
 	}
 	return nil
+}
+
+// isFloat32 reports whether rv is, or points to, a float32.
+func isFloat32(rv reflect.Value) bool {
+	if rv.Kind() == reflect.Ptr {
+		rv = rv.Elem()
+	}
+	return rv.Kind() == reflect.Float32
 }
 
 // isLargeUint reports whether rv is, or points to, an unsigned integer above
