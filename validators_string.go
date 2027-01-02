@@ -245,7 +245,7 @@ func IsNumber(v any) bool {
 	}
 
 	if s, err := numberToString(v); err == nil {
-		return s != "" && rxNumber.MatchString(s)
+		return isAllDigits(s)
 	}
 	return false
 }
@@ -259,13 +259,13 @@ func IsNumeric(v any) bool {
 	}
 
 	if s, err := numberToString(v); err == nil {
-		return s != "" && rxNumber.MatchString(s)
+		return isAllDigits(s)
 	}
 	return false
 }
 
 // IsStringNumber is string number. should >= 0
-func IsStringNumber(s string) bool { return s != "" && rxNumber.MatchString(s) }
+func IsStringNumber(s string) bool { return isAllDigits(s) }
 
 // IsEmail check
 //

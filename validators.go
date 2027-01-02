@@ -64,7 +64,6 @@ var (
 	rxAlpha     = regexp.MustCompile("^[a-zA-Z]+$")
 	rxAlphaNum  = regexp.MustCompile("^[a-zA-Z0-9]+$")
 	rxAlphaDash = regexp.MustCompile(`^(?:[\w-]+)$`)
-	rxNumber    = regexp.MustCompile("^[0-9]+$")
 	rxInt       = regexp.MustCompile(Int)
 	rxFloat     = regexp.MustCompile(Float)
 	rxCnMobile  = regexp.MustCompile(`^1\d{10}$`)

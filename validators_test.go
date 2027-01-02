@@ -885,3 +885,20 @@ func TestIsUintFullRange(t *testing.T) {
 		assert.False(t, IsUint(value))
 	}
 }
+
+func TestNumberDigits(t *testing.T) {
+	for _, s := range []string{"", "00123", "123456789012345678901", "-2", "3.5", "42\n", "１２", "9\xff"} {
+		want := s == "00123" || s == "123456789012345678901"
+		assert.Eq(t, want, IsNumber(s))
+		assert.Eq(t, want, IsNumeric(s))
+		assert.Eq(t, want, IsStringNumber(s))
+	}
+}
+
+func BenchmarkIsNumber(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		if !IsNumber("20261230") {
+			b.Fatal("expected digits")
+		}
+	}
+}
